@@ -408,11 +408,10 @@ function Library:Create(title)
                 
         local TabFunctions = {}
         
-        -- Perfectly Aligned Button with Click Action Icon
+        -- Clean Button Element (Stroke/Glow Effect Removed)
         function TabFunctions:Button(title, callback)
             local Button = Instance.new("TextButton")
             local UICorner = Instance.new("UICorner")
-            local ButtonGlow = Instance.new("UIStroke")
             local ButtonPadding = Instance.new("UIPadding")
             local ClickIcon = Instance.new("ImageLabel")
             callback = callback or function() end
@@ -436,11 +435,6 @@ function Library:Create(title)
             ButtonPadding.PaddingLeft = UDim.new(0, 10)
             ButtonPadding.PaddingRight = UDim.new(0, 10)
 
-            ButtonGlow.Parent = Button
-            ButtonGlow.Color = CloverTheme
-            ButtonGlow.Transparency = 1
-            ButtonGlow.Thickness = 1
-
             -- Action / Cursor Icon on the right side
             ClickIcon.Name = "ClickIcon"
             ClickIcon.Parent = Button
@@ -448,30 +442,26 @@ function Library:Create(title)
             ClickIcon.BackgroundTransparency = 1.000
             ClickIcon.Position = UDim2.new(1, 0, 0.5, 0)
             ClickIcon.Size = UDim2.new(0, 14, 0, 14)
-            ClickIcon.Image = "rbxassetid://6034818372" -- Clean arrow icon
+            ClickIcon.Image = "rbxassetid://6034818372"
             ClickIcon.ImageColor3 = Color3.fromRGB(140, 140, 150)
-            ClickIcon.Rotation = 270 -- Points rightwards
+            ClickIcon.Rotation = 270
 
             Button.MouseEnter:Connect(function()
                 TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(34, 34, 44)}):Play()
-                TweenService:Create(ButtonGlow, TweenInfo.new(0.2), {Transparency = 0.7}):Play()
                 TweenService:Create(ClickIcon, TweenInfo.new(0.2), {ImageColor3 = CloverTheme}):Play()
             end)
 
             Button.MouseLeave:Connect(function()
                 TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(26, 26, 34)}):Play()
-                TweenService:Create(ButtonGlow, TweenInfo.new(0.2), {Transparency = 1}):Play()
                 TweenService:Create(ClickIcon, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(140, 140, 150)}):Play()
             end)
 
             Button.MouseButton1Click:Connect(function()
                 task.spawn(function()
                     TweenService:Create(Button, TweenInfo.new(0.08), {BackgroundColor3 = CloverTheme, TextColor3 = Color3.fromRGB(20, 20, 20)}):Play()
-                    TweenService:Create(ButtonGlow, TweenInfo.new(0.08), {Transparency = 0}):Play()
                     TweenService:Create(ClickIcon, TweenInfo.new(0.08), {ImageColor3 = Color3.fromRGB(20, 20, 20)}):Play()
                     task.wait(0.12)
                     TweenService:Create(Button, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(34, 34, 44), TextColor3 = Color3.fromRGB(220, 220, 230)}):Play()
-                    TweenService:Create(ButtonGlow, TweenInfo.new(0.15), {Transparency = 0.7}):Play()
                     TweenService:Create(ClickIcon, TweenInfo.new(0.15), {ImageColor3 = CloverTheme}):Play()
                 end)
                 callback()
