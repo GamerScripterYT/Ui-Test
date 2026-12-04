@@ -355,7 +355,7 @@ function Library:Create(title)
         TabIndicatorCorner.CornerRadius = UDim.new(0, 2)
         TabIndicatorCorner.Parent = TabIndicator
         
-        -- Improved Scrolling Page Configuration
+        -- Scrolling Page Configuration
         Page.Name = "Page"
         Page.Visible = false
         Page.Parent = Pages
@@ -366,7 +366,7 @@ function Library:Create(title)
         Page.CanvasPosition = Vector2.new(0, 0)
         Page.ScrollBarThickness = 3
         Page.ScrollBarImageColor3 = Color3.fromRGB(60, 60, 75)
-        Page.AutomaticCanvasSize = Enum.AutomaticSize.Y -- Automatically adjusts scroll height based on contents
+        Page.AutomaticCanvasSize = Enum.AutomaticSize.Y 
         Page.CanvasSize = UDim2.new(0, 0, 0, 0)
         
         PageLayout.Parent = Page
@@ -408,21 +408,23 @@ function Library:Create(title)
                 
         local TabFunctions = {}
         
-        -- Improved Button Element
+        -- Perfectly Aligned Button with Click Action Icon
         function TabFunctions:Button(title, callback)
             local Button = Instance.new("TextButton")
             local UICorner = Instance.new("UICorner")
             local ButtonGlow = Instance.new("UIStroke")
+            local ButtonPadding = Instance.new("UIPadding")
+            local ClickIcon = Instance.new("ImageLabel")
             callback = callback or function() end
 
             Button.Name = "Button"
-            Button.Text = "  " .. (title or "Button")
+            Button.Text = title or "Button"
             Button.Parent = Page
             Button.BackgroundColor3 = Color3.fromRGB(26, 26, 34)
             Button.BorderSizePixel = 0
-            Button.Size = UDim2.new(1, 0, 0, 36)
+            Button.Size = UDim2.new(1, 0, 0, 34)
             Button.AutoButtonColor = false
-            Button.Font = Enum.Font.GothamMedium
+            Button.Font = Enum.Font.Gotham
             Button.TextColor3 = Color3.fromRGB(220, 220, 230)
             Button.TextSize = 13.000
             Button.TextXAlignment = Enum.TextXAlignment.Left
@@ -430,29 +432,47 @@ function Library:Create(title)
             UICorner.CornerRadius = UDim.new(0, 6)
             UICorner.Parent = Button
 
+            ButtonPadding.Parent = Button
+            ButtonPadding.PaddingLeft = UDim.new(0, 10)
+            ButtonPadding.PaddingRight = UDim.new(0, 10)
+
             ButtonGlow.Parent = Button
             ButtonGlow.Color = CloverTheme
             ButtonGlow.Transparency = 1
             ButtonGlow.Thickness = 1
 
+            -- Action / Cursor Icon on the right side
+            ClickIcon.Name = "ClickIcon"
+            ClickIcon.Parent = Button
+            ClickIcon.AnchorPoint = Vector2.new(1, 0.5)
+            ClickIcon.BackgroundTransparency = 1.000
+            ClickIcon.Position = UDim2.new(1, 0, 0.5, 0)
+            ClickIcon.Size = UDim2.new(0, 14, 0, 14)
+            ClickIcon.Image = "rbxassetid://6034818372" -- Clean arrow icon
+            ClickIcon.ImageColor3 = Color3.fromRGB(140, 140, 150)
+            ClickIcon.Rotation = 270 -- Points rightwards
+
             Button.MouseEnter:Connect(function()
                 TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(34, 34, 44)}):Play()
                 TweenService:Create(ButtonGlow, TweenInfo.new(0.2), {Transparency = 0.7}):Play()
+                TweenService:Create(ClickIcon, TweenInfo.new(0.2), {ImageColor3 = CloverTheme}):Play()
             end)
 
             Button.MouseLeave:Connect(function()
                 TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(26, 26, 34)}):Play()
                 TweenService:Create(ButtonGlow, TweenInfo.new(0.2), {Transparency = 1}):Play()
+                TweenService:Create(ClickIcon, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(140, 140, 150)}):Play()
             end)
 
             Button.MouseButton1Click:Connect(function()
                 task.spawn(function()
-                    -- Click animation pop feedback
                     TweenService:Create(Button, TweenInfo.new(0.08), {BackgroundColor3 = CloverTheme, TextColor3 = Color3.fromRGB(20, 20, 20)}):Play()
                     TweenService:Create(ButtonGlow, TweenInfo.new(0.08), {Transparency = 0}):Play()
+                    TweenService:Create(ClickIcon, TweenInfo.new(0.08), {ImageColor3 = Color3.fromRGB(20, 20, 20)}):Play()
                     task.wait(0.12)
                     TweenService:Create(Button, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(34, 34, 44), TextColor3 = Color3.fromRGB(220, 220, 230)}):Play()
                     TweenService:Create(ButtonGlow, TweenInfo.new(0.15), {Transparency = 0.7}):Play()
+                    TweenService:Create(ClickIcon, TweenInfo.new(0.15), {ImageColor3 = CloverTheme}):Play()
                 end)
                 callback()
             end)
@@ -546,32 +566,42 @@ function Library:Create(title)
         function TabFunctions:Label(labeltext)
             local TextLabel = Instance.new("TextLabel")
             local UICorner = Instance.new("UICorner")
+            local LabelPadding = Instance.new("UIPadding")
             
             TextLabel.Parent = Page
             TextLabel.BackgroundColor3 = Color3.fromRGB(22, 22, 27)
             TextLabel.Size = UDim2.new(1, 0, 0, 30)
             TextLabel.Font = Enum.Font.GothamMedium
-            TextLabel.Text = "  " .. (labeltext or "Label") 
+            TextLabel.Text = labeltext or "Label" 
             TextLabel.TextColor3 = Color3.fromRGB(160, 160, 175)
             TextLabel.TextSize = 12.000
             TextLabel.TextXAlignment = Enum.TextXAlignment.Left
             
             UICorner.CornerRadius = UDim.new(0, 6)
             UICorner.Parent = TextLabel
+
+            LabelPadding.Parent = TextLabel
+            LabelPadding.PaddingLeft = UDim.new(0, 10)
+            LabelPadding.PaddingRight = UDim.new(0, 10)
         end
         
         -- Separator
         function TabFunctions:Separator(septext)
             local Separator = Instance.new("TextLabel")
+            local SepPadding = Instance.new("UIPadding")
             
             Separator.Parent = Page
             Separator.BackgroundTransparency = 1.000
             Separator.Size = UDim2.new(1, 0, 0, 24)
             Separator.Font = Enum.Font.GothamBold
-            Separator.Text = "  " .. string.upper(septext or "Separator") 
+            Separator.Text = string.upper(septext or "Separator") 
             Separator.TextColor3 = CloverTheme
             Separator.TextSize = 11.000
             Separator.TextXAlignment = Enum.TextXAlignment.Left
+
+            SepPadding.Parent = Separator
+            SepPadding.PaddingLeft = UDim.new(0, 10)
+            SepPadding.PaddingRight = UDim.new(0, 10)
         end
 
         -- Slider
