@@ -122,7 +122,7 @@ function Library:Create(title)
 
         NotifCard.Name = "NotificationCard"
         NotifCard.Parent = NotifHolder
-        NotifCard.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
+        NotifCard.BackgroundColor3 = Color3.fromRGB(16, 16, 22)
         NotifCard.Size = UDim2.new(1, 0, 0, 65)
         NotifCard.BackgroundTransparency = 1
         NotifCard.Position = UDim2.new(1, 50, 0, 0)
@@ -132,8 +132,8 @@ function Library:Create(title)
 
         NotifStroke.Parent = NotifCard
         NotifStroke.Color = CloverTheme
-        NotifStroke.Transparency = 0.4
-        NotifStroke.Thickness = 1
+        NotifStroke.Transparency = 0.3
+        NotifStroke.Thickness = 1.2
 
         NotifTitle.Parent = NotifCard
         NotifTitle.BackgroundTransparency = 1
@@ -141,7 +141,7 @@ function Library:Create(title)
         NotifTitle.Size = UDim2.new(1, -28, 0, 18)
         NotifTitle.Font = Enum.Font.GothamBold
         NotifTitle.Text = titleText
-        NotifTitle.TextColor3 = Color3.fromRGB(245, 245, 250)
+        NotifTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
         NotifTitle.TextSize = 13
         NotifTitle.TextTransparency = 1
         NotifTitle.TextXAlignment = Enum.TextXAlignment.Left
@@ -152,7 +152,7 @@ function Library:Create(title)
         NotifDesc.Size = UDim2.new(1, -28, 0, 24)
         NotifDesc.Font = Enum.Font.Gotham
         NotifDesc.Text = descText
-        NotifDesc.TextColor3 = Color3.fromRGB(160, 160, 175)
+        NotifDesc.TextColor3 = Color3.fromRGB(170, 170, 190)
         NotifDesc.TextSize = 11
         NotifDesc.TextTransparency = 1
         NotifDesc.TextWrapped = true
@@ -189,7 +189,7 @@ function Library:Create(title)
     -- Main Window
     Main.Name = "Main"
     Main.Parent = ghao
-    Main.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    Main.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
     Main.BorderSizePixel = 0
     Main.Position = UDim2.new(0.5, -250, 0.5, -165)
     Main.Size = UDim2.new(0, 500, 0, 330)
@@ -200,9 +200,9 @@ function Library:Create(title)
     MainCorner.Parent = Main
 
     MainStroke.Parent = Main
-    MainStroke.Color = Color3.fromRGB(45, 45, 60)
-    MainStroke.Transparency = 0.4
-    MainStroke.Thickness = 1
+    MainStroke.Color = Color3.fromRGB(50, 50, 70)
+    MainStroke.Transparency = 0.3
+    MainStroke.Thickness = 1.2
 
     Shadow.Name = "Shadow"
     Shadow.Parent = Main
@@ -210,20 +210,20 @@ function Library:Create(title)
     Shadow.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     Shadow.BackgroundTransparency = 1.000
     Shadow.Position = UDim2.new(0.5, 0, 0.5, 0)
-    Shadow.Size = UDim2.new(1, 48, 1, 48)
+    Shadow.Size = UDim2.new(1, 60, 1, 60)
     Shadow.ZIndex = 0
     Shadow.Image = "rbxassetid://5554236805"
     Shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
-    Shadow.ImageTransparency = 0.55
+    Shadow.ImageTransparency = 0.45
     Shadow.ScaleType = Enum.ScaleType.Slice
     Shadow.SliceCenter = Rect.new(23, 23, 277, 277)
 
     -- Topbar Bar
     Top.Name = "Top"
     Top.Parent = Main
-    Top.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
+    Top.BackgroundColor3 = Color3.fromRGB(17, 17, 23)
     Top.BorderSizePixel = 0
-    Top.Size = UDim2.new(1, 0, 0, 40)
+    Top.Size = UDim2.new(1, 0, 0, 42)
 
     TopCorner.CornerRadius = UDim.new(0, 10)
     TopCorner.Parent = Top
@@ -231,7 +231,7 @@ function Library:Create(title)
     TopCover.Name = "Cover"
     TopCover.Parent = Top
     TopCover.AnchorPoint = Vector2.new(0.5, 1)
-    TopCover.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
+    TopCover.BackgroundColor3 = Color3.fromRGB(17, 17, 23)
     TopCover.BorderSizePixel = 0
     TopCover.Position = UDim2.new(0.5, 0, 1, 0)
     TopCover.Size = UDim2.new(1, 0, 0, 8)
@@ -239,7 +239,7 @@ function Library:Create(title)
     Line.Name = "Line"
     Line.Parent = Top
     Line.AnchorPoint = Vector2.new(0.5, 1)
-    Line.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+    Line.BackgroundColor3 = Color3.fromRGB(45, 45, 65)
     Line.BackgroundTransparency = 0.4
     Line.Position = UDim2.new(0.5, 0, 1, 0)
     Line.Size = UDim2.new(1, 0, 0, 1)
@@ -248,7 +248,7 @@ function Library:Create(title)
     Logo.Parent = Top
     Logo.AnchorPoint = Vector2.new(0, 0.5)
     Logo.BackgroundTransparency = 1.000
-    Logo.Position = UDim2.new(0, 12, 0.5, 0)
+    Logo.Position = UDim2.new(0, 14, 0.5, 0)
     Logo.Size = UDim2.new(0, 20, 0, 20)
     Logo.Image = "rbxassetid://6023426915"
     Logo.ImageColor3 = CloverTheme
@@ -257,10 +257,10 @@ function Library:Create(title)
     Close.Parent = Top
     Close.AnchorPoint = Vector2.new(1, 0.5)
     Close.BackgroundTransparency = 1.000
-    Close.Position = UDim2.new(1, -12, 0.5, 0)
+    Close.Position = UDim2.new(1, -14, 0.5, 0)
     Close.Size = UDim2.new(0, 18, 0, 18)
     Close.Image = "rbxassetid://7755372427"
-    Close.ImageColor3 = Color3.fromRGB(150, 150, 165)
+    Close.ImageColor3 = Color3.fromRGB(160, 160, 175)
     Close.ScaleType = Enum.ScaleType.Fit
     
     Close.MouseButton1Click:Connect(function()
@@ -270,28 +270,28 @@ function Library:Create(title)
         TweenService:Create(Close, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(255, 255, 255)}):Play()
     end)
     Close.MouseLeave:Connect(function()
-        TweenService:Create(Close, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(150, 150, 165)}):Play()
+        TweenService:Create(Close, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(160, 160, 175)}):Play()
     end)
     
     GameName.Name = "GameName"
     GameName.Parent = Top 
     GameName.AnchorPoint = Vector2.new(0, 0.5)
     GameName.BackgroundTransparency = 1.000
-    GameName.Position = UDim2.new(0, 40, 0.5, 0)
+    GameName.Position = UDim2.new(0, 42, 0.5, 0)
     GameName.Size = UDim2.new(0, 250, 0, 22)
     GameName.Font = Enum.Font.GothamBold
     GameName.Text = title or "Interface Library"
-    GameName.TextColor3 = Color3.fromRGB(240, 240, 250)
-    GameName.TextSize = 13.000
+    GameName.TextColor3 = Color3.fromRGB(245, 245, 250)
+    GameName.TextSize = 13.500
     GameName.TextXAlignment = Enum.TextXAlignment.Left
 
     -- Tabs Menu List (Left Sidebar)
     TabsBar.Name = "TabsBar"
     TabsBar.Parent = Main
-    TabsBar.BackgroundColor3 = Color3.fromRGB(18, 18, 23)
+    TabsBar.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
     TabsBar.BorderSizePixel = 0
-    TabsBar.Position = UDim2.new(0, 10, 0, 48)
-    TabsBar.Size = UDim2.new(0, 135, 1, -58)
+    TabsBar.Position = UDim2.new(0, 10, 0, 50)
+    TabsBar.Size = UDim2.new(0, 135, 1, -60)
 
     TabsBarCorner.CornerRadius = UDim.new(0, 8)
     TabsBarCorner.Parent = TabsBar
@@ -307,7 +307,7 @@ function Library:Create(title)
     TabsList.Parent = TabsContainer
     TabsList.HorizontalAlignment = Enum.HorizontalAlignment.Center
     TabsList.SortOrder = Enum.SortOrder.LayoutOrder
-    TabsList.Padding = UDim.new(0, 5)
+    TabsList.Padding = UDim.new(0, 6)
     
     TabsPadding.Parent = TabsContainer
     TabsPadding.PaddingTop = UDim.new(0, 8)
@@ -317,8 +317,8 @@ function Library:Create(title)
     Pages.Name = "Pages"
     Pages.Parent = Main
     Pages.BackgroundTransparency = 1.000
-    Pages.Position = UDim2.new(0, 155, 0, 48)
-    Pages.Size = UDim2.new(1, -165, 1, -58)
+    Pages.Position = UDim2.new(0, 155, 0, 50)
+    Pages.Size = UDim2.new(1, -165, 1, -60)
 
     local Tabs = {}
     function Tabs:Tab(title)
@@ -330,13 +330,13 @@ function Library:Create(title)
         
         TabButton.Name = "TabButton"
         TabButton.Parent = TabsContainer
-        TabButton.BackgroundColor3 = Color3.fromRGB(26, 26, 35)
+        TabButton.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
         TabButton.BackgroundTransparency = 1
         TabButton.Size = UDim2.new(1, -14, 0, 34)
         TabButton.AutoButtonColor = false
         TabButton.Font = Enum.Font.GothamMedium
         TabButton.Text = "     " .. (title or 'Tab')
-        TabButton.TextColor3 = Color3.fromRGB(150, 150, 165)
+        TabButton.TextColor3 = Color3.fromRGB(155, 155, 175)
         TabButton.TextSize = 13.000
         TabButton.TextXAlignment = Enum.TextXAlignment.Left
         
@@ -365,20 +365,20 @@ function Library:Create(title)
         Page.Size = UDim2.new(1, 0, 1, 0)
         Page.CanvasPosition = Vector2.new(0, 0)
         Page.ScrollBarThickness = 3
-        Page.ScrollBarImageColor3 = Color3.fromRGB(50, 50, 65)
+        Page.ScrollBarImageColor3 = Color3.fromRGB(50, 50, 75)
         Page.AutomaticCanvasSize = Enum.AutomaticSize.Y 
         Page.CanvasSize = UDim2.new(0, 0, 0, 0)
         
         PageLayout.Parent = Page
         PageLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
         PageLayout.SortOrder = Enum.SortOrder.LayoutOrder
-        PageLayout.Padding = UDim.new(0, 6) 
+        PageLayout.Padding = UDim.new(0, 8) 
         
         local PagePadding = Instance.new("UIPadding")
         PagePadding.Parent = Page
         PagePadding.PaddingRight = UDim.new(0, 8)
         PagePadding.PaddingTop = UDim.new(0, 2)
-        PagePadding.PaddingBottom = UDim.new(0, 12)
+        PagePadding.PaddingBottom = UDim.new(0, 14)
         
         TabButton.MouseButton1Click:Connect(function()
             for _,v in next, Pages:GetChildren() do
@@ -390,29 +390,30 @@ function Library:Create(title)
             
             for _,v in next, TabsContainer:GetChildren() do
                 if v:IsA("TextButton") then
-                    TweenService:Create(v, TweenInfo.new(0.2), {BackgroundTransparency = 1, TextColor3 = Color3.fromRGB(150, 150, 165)}):Play()
+                    TweenService:Create(v, TweenInfo.new(0.2), {BackgroundTransparency = 1, TextColor3 = Color3.fromRGB(155, 155, 175)}):Play()
                     TweenService:Create(v.Indicator, TweenInfo.new(0.2), {BackgroundTransparency = 1}):Play()
                 end
             end
             
-            TweenService:Create(TabButton, TweenInfo.new(0.2), {BackgroundTransparency = 0.6, TextColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+            TweenService:Create(TabButton, TweenInfo.new(0.2), {BackgroundTransparency = 0.5, TextColor3 = Color3.fromRGB(255, 255, 255)}):Play()
             TweenService:Create(TabIndicator, TweenInfo.new(0.2), {BackgroundTransparency = 0}):Play()
         end)
 
         if #Pages:GetChildren() == 1 then
             Page.Visible = true
-            TabButton.BackgroundTransparency = 0.6
+            TabButton.BackgroundTransparency = 0.5
             TabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
             TabIndicator.BackgroundTransparency = 0
         end
                 
         local TabFunctions = {}
         
-        -- High-end Refined Button
+        -- High-Spiced Sleek Button
         function TabFunctions:Button(title, callback)
             local Button = Instance.new("TextButton")
             local UICorner = Instance.new("UICorner")
             local ButtonStroke = Instance.new("UIStroke")
+            local ButtonGrad = Instance.new("UIGradient")
             local ButtonPadding = Instance.new("UIPadding")
             local ClickIcon = Instance.new("ImageLabel")
             callback = callback or function() end
@@ -420,26 +421,33 @@ function Library:Create(title)
             Button.Name = "Button"
             Button.Text = title or "Button"
             Button.Parent = Page
-            Button.BackgroundColor3 = Color3.fromRGB(22, 22, 29)
+            Button.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
             Button.BorderSizePixel = 0
-            Button.Size = UDim2.new(1, 0, 0, 36)
+            Button.Size = UDim2.new(1, 0, 0, 38)
             Button.AutoButtonColor = false
-            Button.Font = Enum.Font.Gotham
-            Button.TextColor3 = Color3.fromRGB(220, 220, 230)
+            Button.Font = Enum.Font.GothamMedium
+            Button.TextColor3 = Color3.fromRGB(230, 230, 240)
             Button.TextSize = 13.000
             Button.TextXAlignment = Enum.TextXAlignment.Left
             
-            UICorner.CornerRadius = UDim.new(0, 7)
+            UICorner.CornerRadius = UDim.new(0, 8)
             UICorner.Parent = Button
 
             ButtonStroke.Parent = Button
-            ButtonStroke.Color = Color3.fromRGB(40, 40, 55)
-            ButtonStroke.Transparency = 0.5
-            ButtonStroke.Thickness = 1
+            ButtonStroke.Color = Color3.fromRGB(45, 45, 65)
+            ButtonStroke.Transparency = 0.4
+            ButtonStroke.Thickness = 1.2
+
+            ButtonGrad.Parent = Button
+            ButtonGrad.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 190, 210))
+            })
+            ButtonGrad.Rotation = 90
 
             ButtonPadding.Parent = Button
-            ButtonPadding.PaddingLeft = UDim.new(0, 12)
-            ButtonPadding.PaddingRight = UDim.new(0, 12)
+            ButtonPadding.PaddingLeft = UDim.new(0, 14)
+            ButtonPadding.PaddingRight = UDim.new(0, 14)
 
             ClickIcon.Name = "ClickIcon"
             ClickIcon.Parent = Button
@@ -448,27 +456,27 @@ function Library:Create(title)
             ClickIcon.Position = UDim2.new(1, 0, 0.5, 0)
             ClickIcon.Size = UDim2.new(0, 14, 0, 14)
             ClickIcon.Image = "rbxassetid://6034818372"
-            ClickIcon.ImageColor3 = Color3.fromRGB(130, 130, 145)
+            ClickIcon.ImageColor3 = Color3.fromRGB(140, 140, 160)
             ClickIcon.Rotation = 270
 
             Button.MouseEnter:Connect(function()
-                TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(30, 30, 39)}):Play()
-                TweenService:Create(ButtonStroke, TweenInfo.new(0.2), {Color = CloverTheme, Transparency = 0.2}):Play()
+                TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(28, 28, 38)}):Play()
+                TweenService:Create(ButtonStroke, TweenInfo.new(0.2), {Color = CloverTheme, Transparency = 0.1}):Play()
                 TweenService:Create(ClickIcon, TweenInfo.new(0.2), {ImageColor3 = CloverTheme}):Play()
             end)
 
             Button.MouseLeave:Connect(function()
-                TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(22, 22, 29)}):Play()
-                TweenService:Create(ButtonStroke, TweenInfo.new(0.2), {Color = Color3.fromRGB(40, 40, 55), Transparency = 0.5}):Play()
-                TweenService:Create(ClickIcon, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(130, 130, 145)}):Play()
+                TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(20, 20, 28)}):Play()
+                TweenService:Create(ButtonStroke, TweenInfo.new(0.2), {Color = Color3.fromRGB(45, 45, 65), Transparency = 0.4}):Play()
+                TweenService:Create(ClickIcon, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(140, 140, 160)}):Play()
             end)
 
             Button.MouseButton1Click:Connect(function()
                 task.spawn(function()
-                    TweenService:Create(Button, TweenInfo.new(0.08), {BackgroundColor3 = CloverTheme, TextColor3 = Color3.fromRGB(15, 15, 20)}):Play()
-                    TweenService:Create(ClickIcon, TweenInfo.new(0.08), {ImageColor3 = Color3.fromRGB(15, 15, 20)}):Play()
+                    TweenService:Create(Button, TweenInfo.new(0.08), {BackgroundColor3 = CloverTheme, TextColor3 = Color3.fromRGB(12, 12, 16)}):Play()
+                    TweenService:Create(ClickIcon, TweenInfo.new(0.08), {ImageColor3 = Color3.fromRGB(12, 12, 16)}):Play()
                     task.wait(0.12)
-                    TweenService:Create(Button, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(30, 30, 39), TextColor3 = Color3.fromRGB(220, 220, 230)}):Play()
+                    TweenService:Create(Button, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(28, 28, 38), TextColor3 = Color3.fromRGB(230, 230, 240)}):Play()
                     TweenService:Create(ClickIcon, TweenInfo.new(0.15), {ImageColor3 = CloverTheme}):Play()
                 end)
                 callback()
@@ -490,36 +498,36 @@ function Library:Create(title)
 
             Toggle.Name = "Toggle"
             Toggle.Parent = Page
-            Toggle.BackgroundColor3 = Color3.fromRGB(22, 22, 29)
-            Toggle.Size = UDim2.new(1, 0, 0, 36)
+            Toggle.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+            Toggle.Size = UDim2.new(1, 0, 0, 38)
             Toggle.AutoButtonColor = false
             Toggle.Text = ""
             
-            UICorner.CornerRadius = UDim.new(0, 7)
+            UICorner.CornerRadius = UDim.new(0, 8)
             UICorner.Parent = Toggle
 
             ToggleStroke.Parent = Toggle
-            ToggleStroke.Color = Color3.fromRGB(40, 40, 55)
-            ToggleStroke.Transparency = 0.5
-            ToggleStroke.Thickness = 1
+            ToggleStroke.Color = Color3.fromRGB(45, 45, 65)
+            ToggleStroke.Transparency = 0.4
+            ToggleStroke.Thickness = 1.2
             
             Title.Name = "Title"
             Title.Parent = Toggle
             Title.BackgroundTransparency = 1.000
-            Title.Position = UDim2.new(0, 12, 0, 0)
-            Title.Size = UDim2.new(1, -55, 1, 0)
-            Title.Font = Enum.Font.Gotham
+            Title.Position = UDim2.new(0, 14, 0, 0)
+            Title.Size = UDim2.new(1, -60, 1, 0)
+            Title.Font = Enum.Font.GothamMedium
             Title.Text = title or "Toggle"
-            Title.TextColor3 = Color3.fromRGB(220, 220, 230)
+            Title.TextColor3 = Color3.fromRGB(230, 230, 240)
             Title.TextSize = 13.000
             Title.TextXAlignment = Enum.TextXAlignment.Left
             
             ToggleBox.Name = "ToggleBox"
             ToggleBox.Parent = Toggle
             ToggleBox.AnchorPoint = Vector2.new(1, 0.5)
-            ToggleBox.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
-            ToggleBox.Position = UDim2.new(1, -12, 0.5, 0)
-            ToggleBox.Size = UDim2.new(0, 38, 0, 20)
+            ToggleBox.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+            ToggleBox.Position = UDim2.new(1, -14, 0.5, 0)
+            ToggleBox.Size = UDim2.new(0, 40, 0, 22)
             
             ToggleBoxCorner.CornerRadius = UDim.new(1, 0)
             ToggleBoxCorner.Parent = ToggleBox
@@ -527,21 +535,21 @@ function Library:Create(title)
             ToggleDot.Name = "Dot"
             ToggleDot.Parent = ToggleBox
             ToggleDot.AnchorPoint = Vector2.new(0, 0.5)
-            ToggleDot.BackgroundColor3 = Color3.fromRGB(180, 180, 195)
+            ToggleDot.BackgroundColor3 = Color3.fromRGB(190, 190, 205)
             ToggleDot.Position = UDim2.new(0, 2, 0.5, 0)
-            ToggleDot.Size = UDim2.new(0, 16, 0, 16)
+            ToggleDot.Size = UDim2.new(0, 18, 0, 18)
             
             ToggleDotCorner.CornerRadius = UDim.new(1, 0)
             ToggleDotCorner.Parent = ToggleDot
 
             Toggle.MouseEnter:Connect(function()
-                TweenService:Create(Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(30, 30, 39)}):Play()
-                TweenService:Create(ToggleStroke, TweenInfo.new(0.2), {Color = CloverTheme, Transparency = 0.2}):Play()
+                TweenService:Create(Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(28, 28, 38)}):Play()
+                TweenService:Create(ToggleStroke, TweenInfo.new(0.2), {Color = CloverTheme, Transparency = 0.1}):Play()
             end)
     
             Toggle.MouseLeave:Connect(function()
-                TweenService:Create(Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(22, 22, 29)}):Play()
-                TweenService:Create(ToggleStroke, TweenInfo.new(0.2), {Color = Color3.fromRGB(40, 40, 55), Transparency = 0.5}):Play()
+                TweenService:Create(Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(20, 20, 28)}):Play()
+                TweenService:Create(ToggleStroke, TweenInfo.new(0.2), {Color = Color3.fromRGB(45, 45, 65), Transparency = 0.4}):Play()
             end)
 
             local toggled = value
@@ -549,11 +557,11 @@ function Library:Create(title)
                 if toggled then
                     local info = TweenInfo.new(anim and 0.2 or 0, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
                     TweenService:Create(ToggleBox, info, {BackgroundColor3 = CloverTheme}):Play()
-                    TweenService:Create(ToggleDot, info, {Position = UDim2.new(1, -18, 0.5, 0), BackgroundColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+                    TweenService:Create(ToggleDot, info, {Position = UDim2.new(1, -20, 0.5, 0), BackgroundColor3 = Color3.fromRGB(255, 255, 255)}):Play()
                 else
                     local info = TweenInfo.new(anim and 0.2 or 0, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-                    TweenService:Create(ToggleBox, info, {BackgroundColor3 = Color3.fromRGB(35, 35, 45)}):Play()
-                    TweenService:Create(ToggleDot, info, {Position = UDim2.new(0, 2, 0.5, 0), BackgroundColor3 = Color3.fromRGB(180, 180, 195)}):Play()
+                    TweenService:Create(ToggleBox, info, {BackgroundColor3 = Color3.fromRGB(30, 30, 40)}):Play()
+                    TweenService:Create(ToggleDot, info, {Position = UDim2.new(0, 2, 0.5, 0), BackgroundColor3 = Color3.fromRGB(190, 190, 205)}):Play()
                 end
             end
 
@@ -574,20 +582,20 @@ function Library:Create(title)
             local LabelPadding = Instance.new("UIPadding")
             
             TextLabel.Parent = Page
-            TextLabel.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
-            TextLabel.Size = UDim2.new(1, 0, 0, 30)
+            TextLabel.BackgroundColor3 = Color3.fromRGB(16, 16, 22)
+            TextLabel.Size = UDim2.new(1, 0, 0, 32)
             TextLabel.Font = Enum.Font.GothamMedium
             TextLabel.Text = labeltext or "Label" 
-            TextLabel.TextColor3 = Color3.fromRGB(150, 150, 165)
+            TextLabel.TextColor3 = Color3.fromRGB(165, 165, 185)
             TextLabel.TextSize = 12.000
             TextLabel.TextXAlignment = Enum.TextXAlignment.Left
             
-            UICorner.CornerRadius = UDim.new(0, 6)
+            UICorner.CornerRadius = UDim.new(0, 7)
             UICorner.Parent = TextLabel
 
             LabelPadding.Parent = TextLabel
-            LabelPadding.PaddingLeft = UDim.new(0, 12)
-            LabelPadding.PaddingRight = UDim.new(0, 12)
+            LabelPadding.PaddingLeft = UDim.new(0, 14)
+            LabelPadding.PaddingRight = UDim.new(0, 14)
         end
         
         -- Separator
@@ -597,7 +605,7 @@ function Library:Create(title)
             
             Separator.Parent = Page
             Separator.BackgroundTransparency = 1.000
-            Separator.Size = UDim2.new(1, 0, 0, 26)
+            Separator.Size = UDim2.new(1, 0, 0, 28)
             Separator.Font = Enum.Font.GothamBold
             Separator.Text = string.upper(septext or "Separator") 
             Separator.TextColor3 = CloverTheme
@@ -624,34 +632,34 @@ function Library:Create(title)
             
             Slider.Name = "Slider"
             Slider.Parent = Page
-            Slider.BackgroundColor3 = Color3.fromRGB(22, 22, 29)
-            Slider.Size = UDim2.new(1, 0, 0, 50)
+            Slider.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+            Slider.Size = UDim2.new(1, 0, 0, 52)
             
-            UICorner.CornerRadius = UDim.new(0, 7)
+            UICorner.CornerRadius = UDim.new(0, 8)
             UICorner.Parent = Slider
 
             SliderStroke.Parent = Slider
-            SliderStroke.Color = Color3.fromRGB(40, 40, 55)
-            SliderStroke.Transparency = 0.5
-            SliderStroke.Thickness = 1
+            SliderStroke.Color = Color3.fromRGB(45, 45, 65)
+            SliderStroke.Transparency = 0.4
+            SliderStroke.Thickness = 1.2
             
             Title.Name = "Title"
             Title.Parent = Slider
             Title.BackgroundTransparency = 1.000
-            Title.Position = UDim2.new(0, 12, 0, 4)
-            Title.Size = UDim2.new(1, -65, 0, 24)
-            Title.Font = Enum.Font.Gotham
+            Title.Position = UDim2.new(0, 14, 0, 4)
+            Title.Size = UDim2.new(1, -70, 0, 24)
+            Title.Font = Enum.Font.GothamMedium
             Title.Text = title or "Slider"
-            Title.TextColor3 = Color3.fromRGB(220, 220, 230)
+            Title.TextColor3 = Color3.fromRGB(230, 230, 240)
             Title.TextSize = 13.000
             Title.TextXAlignment = Enum.TextXAlignment.Left
             
             SliderBar.Name = "SliderBar"
             SliderBar.Parent = Slider
             SliderBar.AnchorPoint = Vector2.new(0.5, 1)
-            SliderBar.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+            SliderBar.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
             SliderBar.Position = UDim2.new(0.5, 0, 1, -10)
-            SliderBar.Size = UDim2.new(1, -24, 0, 6)
+            SliderBar.Size = UDim2.new(1, -28, 0, 7)
             SliderBar.ClipsDescendants = true
             
             SliderBarCorner.CornerRadius = UDim.new(1, 0)
@@ -669,7 +677,7 @@ function Library:Create(title)
             Value.Parent = Slider
             Value.AnchorPoint = Vector2.new(1, 0)
             Value.BackgroundTransparency = 1.000
-            Value.Position = UDim2.new(1, -12, 0, 4)
+            Value.Position = UDim2.new(1, -14, 0, 4)
             Value.Size = UDim2.new(0, 50, 0, 24)
             Value.Font = Enum.Font.GothamMedium
             Value.Text = tostring(def)
@@ -724,42 +732,42 @@ function Library:Create(title)
 
             KeyBind.Name = "KeyBind"
             KeyBind.Parent = Page
-            KeyBind.BackgroundColor3 = Color3.fromRGB(22, 22, 29)
-            KeyBind.Size = UDim2.new(1, 0, 0, 36)
+            KeyBind.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+            KeyBind.Size = UDim2.new(1, 0, 0, 38)
             KeyBind.AutoButtonColor = false
             KeyBind.Text = ""
 
-            UICorner.CornerRadius = UDim.new(0, 7)
+            UICorner.CornerRadius = UDim.new(0, 8)
             UICorner.Parent = KeyBind
 
             KeyStroke.Parent = KeyBind
-            KeyStroke.Color = Color3.fromRGB(40, 40, 55)
-            KeyStroke.Transparency = 0.5
-            KeyStroke.Thickness = 1
+            KeyStroke.Color = Color3.fromRGB(45, 45, 65)
+            KeyStroke.Transparency = 0.4
+            KeyStroke.Thickness = 1.2
 
             Title.Name = "Title"
             Title.Parent = KeyBind
             Title.BackgroundTransparency = 1.000
-            Title.Position = UDim2.new(0, 12, 0, 0)
-            Title.Size = UDim2.new(1, -80, 1, 0)
-            Title.Font = Enum.Font.Gotham
+            Title.Position = UDim2.new(0, 14, 0, 0)
+            Title.Size = UDim2.new(1, -85, 1, 0)
+            Title.Font = Enum.Font.GothamMedium
             Title.Text = text or "KeyBind"
-            Title.TextColor3 = Color3.fromRGB(220, 220, 230)
+            Title.TextColor3 = Color3.fromRGB(230, 230, 240)
             Title.TextSize = 13.000
             Title.TextXAlignment = Enum.TextXAlignment.Left
 
             CurrentKey.Name = "CurrentKey"
             CurrentKey.Parent = KeyBind
             CurrentKey.AnchorPoint = Vector2.new(1, 0.5)
-            CurrentKey.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
-            CurrentKey.Position = UDim2.new(1, -12, 0.5, 0)
-            CurrentKey.Size = UDim2.new(0, 55, 0, 22)
+            CurrentKey.BackgroundColor3 = Color3.fromRGB(28, 28, 38)
+            CurrentKey.Position = UDim2.new(1, -14, 0.5, 0)
+            CurrentKey.Size = UDim2.new(0, 60, 0, 24)
             CurrentKey.Font = Enum.Font.GothamMedium
             CurrentKey.Text = Key or "None"
             CurrentKey.TextColor3 = CloverTheme
             CurrentKey.TextSize = 12.000
 
-            CurrentKeyCorner.CornerRadius = UDim.new(0, 5)
+            CurrentKeyCorner.CornerRadius = UDim.new(0, 6)
             CurrentKeyCorner.Parent = CurrentKey
 
             KeyBind.MouseButton1Click:Connect(function()
@@ -793,51 +801,51 @@ function Library:Create(title)
 
             TextboxFrame.Name = Name.."_Textbox"
             TextboxFrame.Parent = Page
-            TextboxFrame.BackgroundColor3 = Color3.fromRGB(22, 22, 29)
-            TextboxFrame.Size = UDim2.new(1, 0, 0, 36)
+            TextboxFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+            TextboxFrame.Size = UDim2.new(1, 0, 0, 38)
 
-            TextboxCorner.CornerRadius = UDim.new(0, 7)
+            TextboxCorner.CornerRadius = UDim.new(0, 8)
             TextboxCorner.Parent = TextboxFrame
 
             TextboxStroke.Parent = TextboxFrame
-            TextboxStroke.Color = Color3.fromRGB(40, 40, 55)
-            TextboxStroke.Transparency = 0.5
-            TextboxStroke.Thickness = 1
+            TextboxStroke.Color = Color3.fromRGB(45, 45, 65)
+            TextboxStroke.Transparency = 0.4
+            TextboxStroke.Thickness = 1.2
 
             TextboxName.Name = "TextboxName"
             TextboxName.Parent = TextboxFrame
             TextboxName.BackgroundTransparency = 1.000
-            TextboxName.Position = UDim2.new(0, 12, 0, 0)
+            TextboxName.Position = UDim2.new(0, 14, 0, 0)
             TextboxName.Size = UDim2.new(0.5, 0, 1, 0)
-            TextboxName.Font = Enum.Font.Gotham
+            TextboxName.Font = Enum.Font.GothamMedium
             TextboxName.Text = Name
-            TextboxName.TextColor3 = Color3.fromRGB(220, 220, 230)
+            TextboxName.TextColor3 = Color3.fromRGB(230, 230, 240)
             TextboxName.TextSize = 13.000
             TextboxName.TextXAlignment = Enum.TextXAlignment.Left
 
             Textbox.Name = "Textbox"
             Textbox.Parent = TextboxFrame
             Textbox.AnchorPoint = Vector2.new(1, 0.5)
-            Textbox.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+            Textbox.BackgroundColor3 = Color3.fromRGB(28, 28, 38)
             Textbox.BorderSizePixel = 0
-            Textbox.Position = UDim2.new(1, -12, 0.5, 0)
-            Textbox.Size = UDim2.new(0, 130, 0, 22)
+            Textbox.Position = UDim2.new(1, -14, 0.5, 0)
+            Textbox.Size = UDim2.new(0, 135, 0, 24)
             Textbox.Font = Enum.Font.Gotham
-            Textbox.PlaceholderColor3 = Color3.fromRGB(110, 110, 125)
+            Textbox.PlaceholderColor3 = Color3.fromRGB(120, 120, 140)
             Textbox.PlaceholderText = Default
             Textbox.Text = ""
             Textbox.TextColor3 = Color3.fromRGB(255, 255, 255)
             Textbox.TextSize = 12.000
 
-            TBCorner.CornerRadius = UDim.new(0, 5)
+            TBCorner.CornerRadius = UDim.new(0, 6)
             TBCorner.Parent = Textbox
 
             Textbox.Focused:Connect(function()
-                TweenService:Create(Textbox, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(42, 42, 55)}):Play()
+                TweenService:Create(Textbox, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(38, 38, 50)}):Play()
             end)
 
             Textbox.FocusLost:Connect(function()
-                TweenService:Create(Textbox, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(32, 32, 42)}):Play()
+                TweenService:Create(Textbox, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(28, 28, 38)}):Play()
                 Callback(Textbox.Text)
             end)
         end
@@ -863,7 +871,7 @@ function Library:Create(title)
             Dropdown.Parent = Page
             Dropdown.BackgroundTransparency = 1.000
             Dropdown.ClipsDescendants = true
-            Dropdown.Size = UDim2.new(1, 0, 0, 36)
+            Dropdown.Size = UDim2.new(1, 0, 0, 38)
 
             DropdownLayout.Parent = Dropdown
             DropdownLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
@@ -873,25 +881,25 @@ function Library:Create(title)
             local dropped = false
             Choose.Name = "Choose"
             Choose.Parent = Dropdown
-            Choose.BackgroundColor3 = Color3.fromRGB(22, 22, 29)
-            Choose.Size = UDim2.new(1, 0, 0, 36)
+            Choose.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+            Choose.Size = UDim2.new(1, 0, 0, 38)
 
-            UICorner.CornerRadius = UDim.new(0, 7)
+            UICorner.CornerRadius = UDim.new(0, 8)
             UICorner.Parent = Choose
 
             DropStroke.Parent = Choose
-            DropStroke.Color = Color3.fromRGB(40, 40, 55)
-            DropStroke.Transparency = 0.5
-            DropStroke.Thickness = 1
+            DropStroke.Color = Color3.fromRGB(45, 45, 65)
+            DropStroke.Transparency = 0.4
+            DropStroke.Thickness = 1.2
 
             Title.Name = "Title"
             Title.Parent = Choose
             Title.BackgroundTransparency = 1.000
-            Title.Position = UDim2.new(0, 12, 0, 0)
-            Title.Size = UDim2.new(1, -38, 1, 0)
-            Title.Font = Enum.Font.Gotham
+            Title.Position = UDim2.new(0, 14, 0, 0)
+            Title.Size = UDim2.new(1, -40, 1, 0)
+            Title.Font = Enum.Font.GothamMedium
             Title.Text = title or "Dropdown"
-            Title.TextColor3 = Color3.fromRGB(220, 220, 230)
+            Title.TextColor3 = Color3.fromRGB(230, 230, 240)
             Title.TextSize = 13.000
             Title.TextXAlignment = Enum.TextXAlignment.Left
 
@@ -899,18 +907,18 @@ function Library:Create(title)
             arrow.Parent = Choose
             arrow.AnchorPoint = Vector2.new(1, 0.5)
             arrow.BackgroundTransparency = 1.000
-            arrow.Position = UDim2.new(1, -12, 0.5, 0)
+            arrow.Position = UDim2.new(1, -14, 0.5, 0)
             arrow.Size = UDim2.new(0, 16, 0, 16)
             arrow.Image = "rbxassetid://6034818372"
-            arrow.ImageColor3 = Color3.fromRGB(150, 150, 165)
+            arrow.ImageColor3 = Color3.fromRGB(160, 160, 175)
 
             OptionHolder.Name = "OptionHolder"
             OptionHolder.Parent = Dropdown
-            OptionHolder.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+            OptionHolder.BackgroundColor3 = Color3.fromRGB(16, 16, 22)
             OptionHolder.Size = UDim2.new(1, 0, 0, 0)
             OptionHolder.ClipsDescendants = true
 
-            OptionHolderCorner.CornerRadius = UDim.new(0, 7)
+            OptionHolderCorner.CornerRadius = UDim.new(0, 8)
             OptionHolderCorner.Parent = OptionHolder
 
             OptionList.Name = "OptionList"
@@ -926,7 +934,7 @@ function Library:Create(title)
             local function updateSize()
                 local contentHeight = OptionList.AbsoluteContentSize.Y + 12
                 if dropped then
-                    Dropdown.Size = UDim2.new(1, 0, 0, 40 + contentHeight)
+                    Dropdown.Size = UDim2.new(1, 0, 0, 42 + contentHeight)
                     OptionHolder.Size = UDim2.new(1, 0, 0, contentHeight)
                 end
             end
@@ -937,11 +945,11 @@ function Library:Create(title)
                     if dropped then
                         OptionHolder.Visible = true
                         local contentHeight = OptionList.AbsoluteContentSize.Y + 12
-                        Dropdown:TweenSize(UDim2.new(1, 0, 0, 40 + contentHeight), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
+                        Dropdown:TweenSize(UDim2.new(1, 0, 0, 42 + contentHeight), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
                         OptionHolder:TweenSize(UDim2.new(1, 0, 0, contentHeight), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
                         TweenService:Create(arrow, TweenInfo.new(0.15), {Rotation = 180}):Play()
                     else
-                        Dropdown:TweenSize(UDim2.new(1, 0, 0, 36), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
+                        Dropdown:TweenSize(UDim2.new(1, 0, 0, 38), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
                         OptionHolder:TweenSize(UDim2.new(1, 0, 0, 0), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
                         TweenService:Create(arrow, TweenInfo.new(0.15), {Rotation = 0}):Play()
                     end
@@ -959,22 +967,22 @@ function Library:Create(title)
 
                     Option.Name = "Option"
                     Option.Parent = OptionHolder
-                    Option.BackgroundColor3 = Color3.fromRGB(26, 26, 34)
-                    Option.Size = UDim2.new(1, -14, 0, 28)
+                    Option.BackgroundColor3 = Color3.fromRGB(24, 24, 32)
+                    Option.Size = UDim2.new(1, -14, 0, 30)
                     Option.AutoButtonColor = false
                     Option.Font = Enum.Font.Gotham
                     Option.Text = v
-                    Option.TextColor3 = Color3.fromRGB(200, 200, 215)
+                    Option.TextColor3 = Color3.fromRGB(210, 210, 225)
                     Option.TextSize = 12.000
 
-                    OptCorner.CornerRadius = UDim.new(0, 5)
+                    OptCorner.CornerRadius = UDim.new(0, 6)
                     OptCorner.Parent = Option
 
                     Option.MouseButton1Click:Connect(function()
                         callback(v)
                         dropped = false
                         TweenService:Create(arrow, TweenInfo.new(0.15), {Rotation = 0}):Play()
-                        Dropdown:TweenSize(UDim2.new(1, 0, 0, 36), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
+                        Dropdown:TweenSize(UDim2.new(1, 0, 0, 38), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
                         OptionHolder:TweenSize(UDim2.new(1, 0, 0, 0), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.15, true)
                         Title.Text = title .. ": " .. v
                     end)
