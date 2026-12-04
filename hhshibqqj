@@ -45,12 +45,34 @@ function Library:DraggingEnabled(frame, parent)
 end
 
 local LibraryName = tostring(math.random(1, 100))..tostring(math.random(1,50))..tostring(math.random(1, 100))
-local CloverTheme = Color3.fromRGB(52, 219, 122) -- Brighter, cleaner emerald green
+local CloverTheme = Color3.fromRGB(52, 219, 122)
 
 function Library:Toggle()
     local gui = game.CoreGui:FindFirstChild(LibraryName)
     if gui then 
-        gui.Enabled = not gui.Enabled
+        local main = gui:FindFirstChild("Main")
+        if main then
+            if gui.Enabled then
+                -- Tween out when closing via toggle
+                local twIn = TweenService:Create(main, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {
+                    Size = UDim2.new(0, 0, 0, 0),
+                    Position = UDim2.new(main.Position.X.Scale, main.Position.X.Offset + 250, main.Position.Y.Scale, main.Position.Y.Offset + 160)
+                })
+                twIn:Play()
+                twIn.Completed:Wait()
+                gui.Enabled = false
+            else
+                gui.Enabled = true
+                main.Size = UDim2.new(0, 0, 0, 0)
+                main.Position = UDim2.new(0.5, 0, 0.5, 0)
+                TweenService:Create(main, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                    Size = UDim2.new(0, 500, 0, 320),
+                    Position = UDim2.new(0.5, -250, 0.5, -160)
+                }):Play()
+            end
+        else
+            gui.Enabled = not gui.Enabled
+        end
     end
 end
 
@@ -67,6 +89,7 @@ function Library:Create(title)
     local Line = Instance.new("Frame")
     local Logo = Instance.new("ImageLabel")
     local Close = Instance.new("ImageButton")
+    local Minimize = Instance.new("ImageButton")
     local GameName = Instance.new("TextLabel")
     
     local TabsBar = Instance.new("Frame")
@@ -168,7 +191,6 @@ function Library:Create(title)
         NotifBarCorner.CornerRadius = UDim.new(1, 0)
         NotifBarCorner.Parent = NotifBar
 
-        -- Tween In
         TweenService:Create(NotifCard, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {BackgroundTransparency = 0, Position = UDim2.new(0, 0, 0, 0)}):Play()
         TweenService:Create(NotifTitle, TweenInfo.new(0.3), {TextTransparency = 0}):Play()
         TweenService:Create(NotifDesc, TweenInfo.new(0.3), {TextTransparency = 0}):Play()
@@ -192,9 +214,10 @@ function Library:Create(title)
     Main.BackgroundColor3 = Color3.fromRGB(13, 13, 17)
     Main.BorderSizePixel = 0
     Main.Position = UDim2.new(0.5, -250, 0.5, -160)
-    Main.Size = UDim2.new(0, 500, 0, 320)
+    Main.Size = UDim2.new(0, 0, 0, 0) -- Start small for open animation
     Main.Active = true
     Main.Selectable = true
+    Main.ClipsDescendants = true
 
     MainCorner.CornerRadius = UDim.new(0, 10)
     MainCorner.Parent = Main
@@ -217,6 +240,12 @@ function Library:Create(title)
     Shadow.ImageTransparency = 0.55
     Shadow.ScaleType = Enum.ScaleType.Slice
     Shadow.SliceCenter = Rect.new(23, 23, 277, 277)
+
+    -- Play Opening Animation
+    TweenService:Create(Main, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Size = UDim2.new(0, 500, 0, 320),
+        Position = UDim2.new(0.5, -250, 0.5, -160)
+    }):Play()
 
     -- Topbar Bar
     Top.Name = "Top"
@@ -259,18 +288,64 @@ function Library:Create(title)
     Close.BackgroundTransparency = 1.000
     Close.Position = UDim2.new(1, -12, 0.5, 0)
     Close.Size = UDim2.new(0, 16, 0, 16)
-    Close.Image = "rbxassetid://7755372427"
+    Close.Image = "rbxassetid://7755372427" -- Close icon
     Close.ImageColor3 = Color3.fromRGB(140, 140, 155)
     Close.ScaleType = Enum.ScaleType.Fit
     
     Close.MouseButton1Click:Connect(function()
+        local twOut = TweenService:Create(Main, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {
+            Size = UDim2.new(0, 0, 0, 0),
+            Position = UDim2.new(Main.Position.X.Scale, Main.Position.X.Offset + 250, Main.Position.Y.Scale, Main.Position.Y.Offset + 160)
+        })
+        twOut:Play()
+        twOut.Completed:Wait()
         ghao.Enabled = false
     end)
     Close.MouseEnter:Connect(function()
-        TweenService:Create(Close, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+        TweenService:Create(Close, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(255, 100, 100)}):Play()
     end)
     Close.MouseLeave:Connect(function()
         TweenService:Create(Close, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(140, 140, 155)}):Play()
+    end)
+
+    -- Minimize / Expand Button
+    Minimize.Name = "Minimize"
+    Minimize.Parent = Top
+    Minimize.AnchorPoint = Vector2.new(1, 0.5)
+    Minimize.BackgroundTransparency = 1.000
+    Minimize.Position = UDim2.new(1, -38, 0.5, 0)
+    Minimize.Size = UDim2.new(0, 16, 0, 16)
+    Minimize.Image = "rbxassetid://7072719331" -- Dash / Minimize icon
+    Minimize.ImageColor3 = Color3.fromRGB(140, 140, 155)
+    Minimize.ScaleType = Enum.ScaleType.Fit
+
+    local minimized = false
+    Minimize.MouseButton1Click:Connect(function()
+        minimized = not minimized
+        if minimized then
+            -- Animate to collapse size (showing only top bar height = 40px)
+            TweenService:Create(Main, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+                Size = UDim2.new(0, 500, 0, 40)
+            }):Play()
+            -- Change icon to expand icon (using an asset or rotation)
+            TweenService:Create(Minimize, TweenInfo.new(0.2), {ImageColor3 = CloverTheme}):Play()
+        else
+            -- Expand back to full size
+            TweenService:Create(Main, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+                Size = UDim2.new(0, 500, 0, 320)
+            }):Play()
+            TweenService:Create(Minimize, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(140, 140, 155)}):Play()
+        end
+    end)
+    Minimize.MouseEnter:Connect(function()
+        if not minimized then
+            TweenService:Create(Minimize, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+        end
+    end)
+    Minimize.MouseLeave:Connect(function()
+        if not minimized then
+            TweenService:Create(Minimize, TweenInfo.new(0.2), {ImageColor3 = Color3.fromRGB(140, 140, 155)}):Play()
+        end
     end)
     
     GameName.Name = "GameName"
@@ -278,7 +353,7 @@ function Library:Create(title)
     GameName.AnchorPoint = Vector2.new(0, 0.5)
     GameName.BackgroundTransparency = 1.000
     GameName.Position = UDim2.new(0, 38, 0.5, 0)
-    GameName.Size = UDim2.new(0, 250, 0, 22)
+    GameName.Size = UDim2.new(0, 220, 0, 22)
     GameName.Font = Enum.Font.GothamBold
     GameName.Text = title or "Interface Library"
     GameName.TextColor3 = Color3.fromRGB(245, 245, 250)
@@ -408,7 +483,6 @@ function Library:Create(title)
                 
         local TabFunctions = {}
         
-        -- Clean Button Element
         function TabFunctions:Button(title, callback)
             local Button = Instance.new("TextButton")
             local UICorner = Instance.new("UICorner")
@@ -467,7 +541,6 @@ function Library:Create(title)
             end)
         end
         
-        -- Toggle
         function TabFunctions:Toggle(title, value, callback)
             local Toggle = Instance.new("TextButton")
             local UICorner = Instance.new("UICorner")
@@ -551,7 +624,6 @@ function Library:Create(title)
             end)
         end
         
-        -- Label
         function TabFunctions:Label(labeltext)
             local TextLabel = Instance.new("TextLabel")
             local UICorner = Instance.new("UICorner")
@@ -574,7 +646,6 @@ function Library:Create(title)
             LabelPadding.PaddingRight = UDim.new(0, 12)
         end
         
-        -- Separator
         function TabFunctions:Separator(septext)
             local Separator = Instance.new("TextLabel")
             local SepPadding = Instance.new("UIPadding")
@@ -593,7 +664,6 @@ function Library:Create(title)
             SepPadding.PaddingRight = UDim.new(0, 4)
         end
 
-        -- Slider
         function TabFunctions:Slider(title, min, max, def, callback)
             local dragging = false
             local Slider = Instance.new("Frame")
@@ -688,7 +758,6 @@ function Library:Create(title)
             end)
         end
         
-        -- KeyBind
         function TabFunctions:KeyBind(text, keypreset, callback)
             callback = callback or function() end
             local Key = keypreset.Name
@@ -750,7 +819,6 @@ function Library:Create(title)
             end)
         end
         
-        -- Textbox
         function TabFunctions:Textbox(Name, Default, Callback)
             Name = Name or "Textbox"
             Default = Default or ""
@@ -808,7 +876,6 @@ function Library:Create(title)
             end)
         end
         
-        -- Dropdown
         function TabFunctions:Dropdown(title, list, callback)
             list = list or {}
             callback = callback or function() end
