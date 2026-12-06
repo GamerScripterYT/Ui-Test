@@ -27,11 +27,12 @@ local Theme = {
     InputBg = Color3.fromRGB(18, 19, 24),
     Stroke = Color3.fromRGB(44, 46, 58),
     TextPrimary = Color3.fromRGB(240, 242, 248),
-    TextSecondary = Color3.fromRGB(165, 170, 185),
+    TextSecondary = Color3.fromRGB(172, 177, 192),
     TextMuted = Color3.fromRGB(115, 120, 135),
     AddColor = Color3.fromRGB(46, 204, 113),
     RemoveColor = Color3.fromRGB(235, 87, 87),
     FixColor = Color3.fromRGB(242, 201, 76),
+    NoteColor = Color3.fromRGB(86, 204, 242),
 }
 
 local function CreateStroke(parent, color, transparency, thickness)
@@ -1459,42 +1460,61 @@ function Library:Create(title)
             return DropdownFunc
         end
 
-        -- Changelog / Update Log Element
-        -- Supports either Tab:Changelog({ Title = "...", Date = "...", Changes = { ... } })
-        -- or Tab:Changelog("Update v1.0", { "[+] ...", "[-] ..." }, "Today")
+        -- Upgraded Changelog / Update Log (Collapsible + Smart Tag Pills)
         function TabFunctions:Changelog(titleOrOptions, changesArg, dateArg)
-            local logTitle, changes, dateText
+            local logTitle, changes, dateText, versionText, startCollapsed
             if typeof(titleOrOptions) == "table" then
                 logTitle = titleOrOptions.Title or titleOrOptions.Version or "Update Log"
+                versionText = (titleOrOptions.Title and titleOrOptions.Version) or ""
                 changes = titleOrOptions.Changes or titleOrOptions.Logs or {}
                 dateText = titleOrOptions.Date or titleOrOptions.Tag or ""
+                startCollapsed = titleOrOptions.Collapsed or false
             else
                 logTitle = titleOrOptions or "Update Log"
+                versionText = ""
                 changes = changesArg or {}
                 dateText = dateArg or ""
+                startCollapsed = false
             end
 
             local Card = Instance.new("Frame")
+            local CardGrad = Instance.new("UIGradient")
             local CardLayout = Instance.new("UIListLayout")
             local CardPad = Instance.new("UIPadding")
-            local Header = Instance.new("Frame")
-            local AccentDot = Instance.new("Frame")
+
+            local Header = Instance.new("TextButton")
+            local AccentPill = Instance.new("Frame")
             local HeaderTitle = Instance.new("TextLabel")
+            local HeaderRight = Instance.new("Frame")
+            local HeaderRightLayout = Instance.new("UIListLayout")
+            local Chevron = Instance.new("ImageLabel")
+
+            local ContentClip = Instance.new("Frame")
+            local ContentLayout = Instance.new("UIListLayout")
+            local ContentPad = Instance.new("UIPadding")
             local Divider = Instance.new("Frame")
+            local DividerGrad = Instance.new("UIGradient")
             local EntriesHolder = Instance.new("Frame")
             local EntriesLayout = Instance.new("UIListLayout")
 
             Card.Name = "Changelog"
             Card.Parent = Page
-            Card.BackgroundColor3 = Theme.ElementBg
+            Card.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
             Card.Size = UDim2.new(1, 0, 0, 0)
             Card.AutomaticSize = Enum.AutomaticSize.Y
-            CreateCorner(Card, 7)
+            CreateCorner(Card, 8)
             local CardStroke = CreateStroke(Card, Theme.Stroke, 0.35, 1)
+
+            CardGrad.Color = ColorSequence.new(
+                Color3.fromRGB(24, 30, 29),
+                Theme.ElementBg
+            )
+            CardGrad.Rotation = 15
+            CardGrad.Parent = Card
 
             CardLayout.Parent = Card
             CardLayout.SortOrder = Enum.SortOrder.LayoutOrder
-            CardLayout.Padding = UDim.new(0, 8)
+            CardLayout.Padding = UDim.new(0, 0)
 
             CardPad.Parent = Card
             CardPad.PaddingTop = UDim.new(0, 10)
@@ -1505,19 +1525,82 @@ function Library:Create(title)
             Header.Name = "Header"
             Header.Parent = Card
             Header.BackgroundTransparency = 1
-            Header.Size = UDim2.new(1, 0, 0, 20)
+            Header.LayoutOrder = 1
+            Header.Size = UDim2.new(1, 0, 0, 24)
+            Header.AutoButtonColor = false
+            Header.Text = ""
 
-            AccentDot.Parent = Header
-            AccentDot.AnchorPoint = Vector2.new(0, 0.5)
-            AccentDot.BackgroundColor3 = CloverTheme
-            AccentDot.Position = UDim2.new(0, 0, 0.5, 0)
-            AccentDot.Size = UDim2.new(0, 4, 0, 14)
-            CreateCorner(AccentDot, 2)
+            AccentPill.Parent = Header
+            AccentPill.AnchorPoint = Vector2.new(0, 0.5)
+            AccentPill.BackgroundColor3 = CloverTheme
+            AccentPill.Position = UDim2.new(0, 0, 0.5, 0)
+            AccentPill.Size = UDim2.new(0, 4, 0, 15)
+            CreateCorner(AccentPill, 2)
+
+            HeaderRight.Parent = Header
+            HeaderRight.AnchorPoint = Vector2.new(1, 0.5)
+            HeaderRight.BackgroundTransparency = 1
+            HeaderRight.Position = UDim2.new(1, 0, 0.5, 0)
+            HeaderRight.Size = UDim2.new(0, 0, 1, 0)
+            HeaderRight.AutomaticSize = Enum.AutomaticSize.X
+
+            HeaderRightLayout.Parent = HeaderRight
+            HeaderRightLayout.FillDirection = Enum.FillDirection.Horizontal
+            HeaderRightLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+            HeaderRightLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+            HeaderRightLayout.SortOrder = Enum.SortOrder.LayoutOrder
+            HeaderRightLayout.Padding = UDim.new(0, 6)
+
+            local DateLabelRef = nil
+            local function makePill(pillText, isAccent, order)
+                local Pill = Instance.new("Frame")
+                local Pad = Instance.new("UIPadding")
+                local Label = Instance.new("TextLabel")
+
+                Pill.Parent = HeaderRight
+                Pill.LayoutOrder = order
+                Pill.BackgroundColor3 = isAccent and CloverTheme or Theme.InputBg
+                Pill.BackgroundTransparency = isAccent and 0.86 or 0
+                Pill.Size = UDim2.new(0, 0, 0, 20)
+                Pill.AutomaticSize = Enum.AutomaticSize.X
+                CreateCorner(Pill, 5)
+                CreateStroke(Pill, isAccent and CloverTheme or Theme.Stroke, isAccent and 0.48 or 0.35, 1)
+
+                Pad.Parent = Pill
+                Pad.PaddingLeft = UDim.new(0, 8)
+                Pad.PaddingRight = UDim.new(0, 8)
+
+                Label.Parent = Pill
+                Label.BackgroundTransparency = 1
+                Label.Size = UDim2.new(0, 0, 1, 0)
+                Label.AutomaticSize = Enum.AutomaticSize.X
+                Label.Font = Enum.Font.GothamBold
+                Label.Text = tostring(pillText)
+                Label.TextColor3 = isAccent and CloverTheme or Theme.TextSecondary
+                Label.TextSize = 10
+                return Label, Pill
+            end
+
+            if versionText ~= "" then
+                makePill(versionText, true, 1)
+            end
+            if dateText ~= "" then
+                DateLabelRef = makePill(dateText, versionText == "", 2)
+            end
+
+            Chevron.Name = "Chevron"
+            Chevron.Parent = HeaderRight
+            Chevron.LayoutOrder = 3
+            Chevron.BackgroundTransparency = 1
+            Chevron.Size = UDim2.new(0, 14, 0, 14)
+            Chevron.Image = "rbxassetid://6034818372"
+            Chevron.ImageColor3 = Theme.TextSecondary
+            Chevron.Rotation = startCollapsed and 0 or 180
 
             HeaderTitle.Parent = Header
             HeaderTitle.BackgroundTransparency = 1
-            HeaderTitle.Position = UDim2.new(0, 10, 0, 0)
-            HeaderTitle.Size = UDim2.new(1, dateText ~= "" and -95 or -10, 1, 0)
+            HeaderTitle.Position = UDim2.new(0, 11, 0, 0)
+            HeaderTitle.Size = UDim2.new(1, -135, 1, 0)
             HeaderTitle.Font = Enum.Font.GothamBold
             HeaderTitle.Text = logTitle
             HeaderTitle.TextColor3 = Theme.TextPrimary
@@ -1525,51 +1608,76 @@ function Library:Create(title)
             HeaderTitle.TextTruncate = Enum.TextTruncate.AtEnd
             HeaderTitle.TextXAlignment = Enum.TextXAlignment.Left
 
-            if dateText ~= "" then
-                local DateBadge = Instance.new("Frame")
-                local DatePad = Instance.new("UIPadding")
-                local DateLabel = Instance.new("TextLabel")
+            -- Collapsible Content Wrapper
+            ContentClip.Name = "ContentClip"
+            ContentClip.Parent = Card
+            ContentClip.BackgroundTransparency = 1
+            ContentClip.ClipsDescendants = true
+            ContentClip.LayoutOrder = 2
+            ContentClip.Visible = not startCollapsed
+            ContentClip.AutomaticSize = startCollapsed and Enum.AutomaticSize.None or Enum.AutomaticSize.Y
+            ContentClip.Size = startCollapsed and UDim2.new(1, 0, 0, 0) or UDim2.new(1, 0, 0, 0)
 
-                DateBadge.Parent = Header
-                DateBadge.AnchorPoint = Vector2.new(1, 0.5)
-                DateBadge.BackgroundColor3 = CloverTheme
-                DateBadge.BackgroundTransparency = 0.86
-                DateBadge.Position = UDim2.new(1, 0, 0.5, 0)
-                DateBadge.Size = UDim2.new(0, 0, 0, 20)
-                DateBadge.AutomaticSize = Enum.AutomaticSize.X
-                CreateCorner(DateBadge, 5)
-                CreateStroke(DateBadge, CloverTheme, 0.5, 1)
+            ContentLayout.Parent = ContentClip
+            ContentLayout.SortOrder = Enum.SortOrder.LayoutOrder
+            ContentLayout.Padding = UDim.new(0, 8)
 
-                DatePad.Parent = DateBadge
-                DatePad.PaddingLeft = UDim.new(0, 8)
-                DatePad.PaddingRight = UDim.new(0, 8)
-
-                DateLabel.Parent = DateBadge
-                DateLabel.BackgroundTransparency = 1
-                DateLabel.Size = UDim2.new(0, 0, 1, 0)
-                DateLabel.AutomaticSize = Enum.AutomaticSize.X
-                DateLabel.Font = Enum.Font.GothamBold
-                DateLabel.Text = tostring(dateText)
-                DateLabel.TextColor3 = CloverTheme
-                DateLabel.TextSize = 11
-            end
+            ContentPad.Parent = ContentClip
+            ContentPad.PaddingTop = UDim.new(0, 8)
 
             Divider.Name = "Divider"
-            Divider.Parent = Card
+            Divider.Parent = ContentClip
+            Divider.LayoutOrder = 1
             Divider.BackgroundColor3 = Theme.Stroke
-            Divider.BackgroundTransparency = 0.45
             Divider.BorderSizePixel = 0
             Divider.Size = UDim2.new(1, 0, 0, 1)
 
+            DividerGrad.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.25),
+                NumberSequenceKeypoint.new(0.8, 0.45),
+                NumberSequenceKeypoint.new(1, 1)
+            })
+            DividerGrad.Parent = Divider
+
             EntriesHolder.Name = "Entries"
-            EntriesHolder.Parent = Card
+            EntriesHolder.Parent = ContentClip
+            EntriesHolder.LayoutOrder = 2
             EntriesHolder.BackgroundTransparency = 1
             EntriesHolder.Size = UDim2.new(1, 0, 0, 0)
             EntriesHolder.AutomaticSize = Enum.AutomaticSize.Y
 
             EntriesLayout.Parent = EntriesHolder
             EntriesLayout.SortOrder = Enum.SortOrder.LayoutOrder
-            EntriesLayout.Padding = UDim.new(0, 5)
+            EntriesLayout.Padding = UDim.new(0, 6)
+
+            local function parseEntry(entry)
+                if typeof(entry) == "table" then
+                    return {
+                        Tag = entry.Tag,
+                        Color = entry.Color or CloverTheme,
+                        Text = tostring(entry.Text or entry.Description or "")
+                    }
+                end
+
+                local str = tostring(entry)
+                local trimmed = str:gsub("^%s+", "")
+
+                if trimmed:sub(1, 3) == "[+]" or trimmed:sub(1, 2) == "+ " then
+                    local clean = trimmed:gsub("^%[%+%]%s*", ""):gsub("^%+%s*", "")
+                    return { Tag = "ADD", Color = Theme.AddColor, Text = clean }
+                elseif trimmed:sub(1, 3) == "[-]" or trimmed:sub(1, 2) == "- " then
+                    local clean = trimmed:gsub("^%[%-%]%s*", ""):gsub("^%-%s*", "")
+                    return { Tag = "DEL", Color = Theme.RemoveColor, Text = clean }
+                elseif trimmed:sub(1, 3) == "[*]" or trimmed:sub(1, 3) == "[~]" or trimmed:sub(1, 2) == "~ " then
+                    local clean = trimmed:gsub("^%[%*%]%s*", ""):gsub("^%[%~%]%s*", ""):gsub("^%~%s*", "")
+                    return { Tag = "FIX", Color = Theme.FixColor, Text = clean }
+                elseif trimmed:sub(1, 3) == "[!]" then
+                    local clean = trimmed:gsub("^%[%!%]%s*", "")
+                    return { Tag = "NOTE", Color = Theme.NoteColor, Text = clean }
+                end
+
+                return { Tag = nil, Color = CloverTheme, Text = str }
+            end
 
             local function renderEntries(list)
                 for _, child in ipairs(EntriesHolder:GetChildren()) do
@@ -1579,36 +1687,52 @@ function Library:Create(title)
                 end
 
                 for _, entry in ipairs(list) do
-                    local text = tostring(entry)
-                    local dotColor = Theme.AddColor
-                    if string.sub(text, 1, 3) == "[-]" or string.sub(text, 1, 2) == "- " then
-                        dotColor = Theme.RemoveColor
-                    elseif string.sub(text, 1, 3) == "[*]" or string.sub(text, 1, 3) == "[~]" or string.sub(text, 1, 2) == "~ " then
-                        dotColor = Theme.FixColor
-                    end
-
+                    local parsed = parseEntry(entry)
                     local Row = Instance.new("Frame")
-                    local Bullet = Instance.new("Frame")
-                    local EntryLabel = Instance.new("TextLabel")
-
                     Row.Parent = EntriesHolder
                     Row.BackgroundTransparency = 1
                     Row.Size = UDim2.new(1, 0, 0, 0)
                     Row.AutomaticSize = Enum.AutomaticSize.Y
 
-                    Bullet.Parent = Row
-                    Bullet.BackgroundColor3 = dotColor
-                    Bullet.Position = UDim2.new(0, 2, 0, 5)
-                    Bullet.Size = UDim2.new(0, 6, 0, 6)
-                    CreateCorner(Bullet, 10)
+                    local textOffset = 15
+                    if parsed.Tag then
+                        local TagPill = Instance.new("Frame")
+                        local TagText = Instance.new("TextLabel")
 
+                        TagPill.Parent = Row
+                        TagPill.BackgroundColor3 = parsed.Color
+                        TagPill.BackgroundTransparency = 0.84
+                        TagPill.Position = UDim2.new(0, 0, 0, 1)
+                        TagPill.Size = UDim2.new(0, 34, 0, 15)
+                        CreateCorner(TagPill, 4)
+                        CreateStroke(TagPill, parsed.Color, 0.45, 1)
+
+                        TagText.Parent = TagPill
+                        TagText.BackgroundTransparency = 1
+                        TagText.Size = UDim2.new(1, 0, 1, 0)
+                        TagText.Font = Enum.Font.GothamBold
+                        TagText.Text = parsed.Tag
+                        TagText.TextColor3 = parsed.Color
+                        TagText.TextSize = 9
+
+                        textOffset = 42
+                    else
+                        local Bullet = Instance.new("Frame")
+                        Bullet.Parent = Row
+                        Bullet.BackgroundColor3 = parsed.Color
+                        Bullet.Position = UDim2.new(0, 2, 0, 5)
+                        Bullet.Size = UDim2.new(0, 6, 0, 6)
+                        CreateCorner(Bullet, 10)
+                    end
+
+                    local EntryLabel = Instance.new("TextLabel")
                     EntryLabel.Parent = Row
                     EntryLabel.BackgroundTransparency = 1
-                    EntryLabel.Position = UDim2.new(0, 15, 0, 0)
-                    EntryLabel.Size = UDim2.new(1, -15, 0, 0)
+                    EntryLabel.Position = UDim2.new(0, textOffset, 0, 0)
+                    EntryLabel.Size = UDim2.new(1, -textOffset, 0, 0)
                     EntryLabel.AutomaticSize = Enum.AutomaticSize.Y
                     EntryLabel.Font = Enum.Font.Gotham
-                    EntryLabel.Text = text
+                    EntryLabel.Text = parsed.Text
                     EntryLabel.TextColor3 = Theme.TextSecondary
                     EntryLabel.TextSize = 12
                     EntryLabel.TextWrapped = true
@@ -1619,8 +1743,59 @@ function Library:Create(title)
 
             renderEntries(changes)
 
+            local isCollapsed = startCollapsed
+            local activeTween = nil
+
+            Header.MouseButton1Click:Connect(function()
+                isCollapsed = not isCollapsed
+                if activeTween then
+                    activeTween:Cancel()
+                end
+
+                if isCollapsed then
+                    local currentH = ContentClip.AbsoluteSize.Y
+                    ContentClip.AutomaticSize = Enum.AutomaticSize.None
+                    ContentClip.Size = UDim2.new(1, 0, 0, currentH)
+
+                    TweenService:Create(Chevron, TweenInfo.new(0.2), {
+                        Rotation = 0,
+                        ImageColor3 = Theme.TextSecondary
+                    }):Play()
+
+                    activeTween = TweenService:Create(ContentClip, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                        Size = UDim2.new(1, 0, 0, 0)
+                    })
+                    activeTween:Play()
+                    activeTween.Completed:Connect(function(state)
+                        if state == Enum.PlaybackState.Completed and isCollapsed then
+                            ContentClip.Visible = false
+                        end
+                    end)
+                else
+                    ContentClip.AutomaticSize = Enum.AutomaticSize.None
+                    ContentClip.Size = UDim2.new(1, 0, 0, 0)
+                    ContentClip.Visible = true
+                    local targetH = 17 + EntriesLayout.AbsoluteContentSize.Y
+
+                    TweenService:Create(Chevron, TweenInfo.new(0.2), {
+                        Rotation = 180,
+                        ImageColor3 = CloverTheme
+                    }):Play()
+
+                    activeTween = TweenService:Create(ContentClip, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                        Size = UDim2.new(1, 0, 0, targetH)
+                    })
+                    activeTween:Play()
+                    activeTween.Completed:Connect(function(state)
+                        if state == Enum.PlaybackState.Completed and not isCollapsed then
+                            ContentClip.AutomaticSize = Enum.AutomaticSize.Y
+                        end
+                    end)
+                end
+            end)
+
             Card.MouseEnter:Connect(function()
-                TweenService:Create(CardStroke, TweenInfo.new(0.18), {Color = CloverTheme, Transparency = 0.55}):Play()
+                TweenService:Create(CardStroke, TweenInfo.new(0.18), {Color = CloverTheme, Transparency = 0.45}):Play()
             end)
             Card.MouseLeave:Connect(function()
                 TweenService:Create(CardStroke, TweenInfo.new(0.18), {Color = Theme.Stroke, Transparency = 0.35}):Play()
@@ -1628,8 +1803,8 @@ function Library:Create(title)
 
             local LogControls = {}
             function LogControls:Update(newChanges, newDate)
-                if newDate ~= nil then
-                    -- Optional refresh of entries
+                if newDate ~= nil and DateLabelRef then
+                    DateLabelRef.Text = tostring(newDate)
                 end
                 renderEntries(newChanges or {})
             end
@@ -1640,9 +1815,7 @@ function Library:Create(title)
             return TabFunctions:Changelog(titleOrOptions, changesArg, dateArg)
         end
 
-        -- Creator Credit Element
-        -- Supports either Tab:Credit({ Name = "...", Role = "...", Link = "...", Badge = "...", Icon = userIdOrAsset })
-        -- or Tab:Credit("Name", "Role", "discord.gg/...", userIdOrAsset)
+        -- Upgraded Creator Credit Card (Gradient + Verified Clover Dot + Vector Copy Button)
         function TabFunctions:Credit(nameOrOptions, roleArg, linkArg, iconArg)
             local nameText, roleText, linkText, badgeText, iconVal
             if typeof(nameOrOptions) == "table" then
@@ -1662,9 +1835,12 @@ function Library:Create(title)
             local hasLink = (linkText ~= nil and linkText ~= "")
 
             local Card = Instance.new("Frame")
+            local CardGrad = Instance.new("UIGradient")
             local CardPad = Instance.new("UIPadding")
+            local AvatarWrapper = Instance.new("Frame")
             local AvatarBox = Instance.new("Frame")
             local AvatarImg = Instance.new("ImageLabel")
+            local StatusDot = Instance.new("Frame")
             local InfoHolder = Instance.new("Frame")
             local InfoLayout = Instance.new("UIListLayout")
             local NameRow = Instance.new("Frame")
@@ -1673,11 +1849,18 @@ function Library:Create(title)
 
             Card.Name = "Credit"
             Card.Parent = Page
-            Card.BackgroundColor3 = Theme.ElementBg
-            Card.Size = UDim2.new(1, 0, 0, 58)
+            Card.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            Card.Size = UDim2.new(1, 0, 0, 64)
             Card.AutomaticSize = Enum.AutomaticSize.Y
-            CreateCorner(Card, 7)
+            CreateCorner(Card, 8)
             local CardStroke = CreateStroke(Card, Theme.Stroke, 0.35, 1)
+
+            CardGrad.Color = ColorSequence.new(
+                Color3.fromRGB(23, 33, 29),
+                Theme.ElementBg
+            )
+            CardGrad.Rotation = 8
+            CardGrad.Parent = Card
 
             CardPad.Parent = Card
             CardPad.PaddingTop = UDim.new(0, 10)
@@ -1685,23 +1868,39 @@ function Library:Create(title)
             CardPad.PaddingLeft = UDim.new(0, 12)
             CardPad.PaddingRight = UDim.new(0, 12)
 
+            AvatarWrapper.Name = "AvatarWrapper"
+            AvatarWrapper.Parent = Card
+            AvatarWrapper.AnchorPoint = Vector2.new(0, 0.5)
+            AvatarWrapper.BackgroundTransparency = 1
+            AvatarWrapper.Position = UDim2.new(0, 0, 0.5, 0)
+            AvatarWrapper.Size = UDim2.new(0, 44, 0, 44)
+
             AvatarBox.Name = "Avatar"
-            AvatarBox.Parent = Card
-            AvatarBox.AnchorPoint = Vector2.new(0, 0.5)
+            AvatarBox.Parent = AvatarWrapper
             AvatarBox.BackgroundColor3 = Theme.InputBg
-            AvatarBox.Position = UDim2.new(0, 0, 0.5, 0)
-            AvatarBox.Size = UDim2.new(0, 38, 0, 38)
-            CreateCorner(AvatarBox, 8)
-            CreateStroke(AvatarBox, CloverTheme, 0.45, 1)
+            AvatarBox.Size = UDim2.new(1, 0, 1, 0)
+            AvatarBox.ClipsDescendants = true
+            CreateCorner(AvatarBox, 9)
+            CreateStroke(AvatarBox, CloverTheme, 0.35, 1.2)
 
             AvatarImg.Parent = AvatarBox
             AvatarImg.AnchorPoint = Vector2.new(0.5, 0.5)
             AvatarImg.Position = UDim2.new(0.5, 0, 0.5, 0)
             AvatarImg.BackgroundTransparency = 1
-            AvatarImg.Size = UDim2.new(1, -4, 1, -4)
             AvatarImg.Image = "rbxassetid://6023426915"
             AvatarImg.ImageColor3 = CloverTheme
-            CreateCorner(AvatarImg, 6)
+            CreateCorner(AvatarImg, 8)
+
+            -- Small Clover status dot on avatar corner
+            StatusDot.Name = "StatusDot"
+            StatusDot.Parent = AvatarWrapper
+            StatusDot.AnchorPoint = Vector2.new(1, 1)
+            StatusDot.BackgroundColor3 = CloverTheme
+            StatusDot.Position = UDim2.new(1, 2, 1, 2)
+            StatusDot.Size = UDim2.new(0, 11, 0, 11)
+            StatusDot.ZIndex = 2
+            CreateCorner(StatusDot, 10)
+            CreateStroke(StatusDot, Theme.ElementBg, 0, 2)
 
             if typeof(iconVal) == "number" then
                 AvatarImg.Size = UDim2.new(1, 0, 1, 0)
@@ -1713,7 +1912,7 @@ function Library:Create(title)
                     if ok and thumb and AvatarImg and AvatarImg.Parent then
                         AvatarImg.Image = thumb
                     elseif AvatarImg and AvatarImg.Parent then
-                        AvatarImg.Size = UDim2.new(0, 20, 0, 20)
+                        AvatarImg.Size = UDim2.new(0, 22, 0, 22)
                         AvatarImg.Image = "rbxassetid://6023426915"
                         AvatarImg.ImageColor3 = CloverTheme
                     end
@@ -1723,19 +1922,19 @@ function Library:Create(title)
                 AvatarImg.ImageColor3 = Color3.fromRGB(255, 255, 255)
                 AvatarImg.Image = iconVal
             else
-                AvatarImg.Size = UDim2.new(0, 20, 0, 20)
+                AvatarImg.Size = UDim2.new(0, 22, 0, 22)
             end
 
             InfoHolder.Parent = Card
             InfoHolder.AnchorPoint = Vector2.new(0, 0.5)
             InfoHolder.BackgroundTransparency = 1
-            InfoHolder.Position = UDim2.new(0, 48, 0.5, 0)
-            InfoHolder.Size = UDim2.new(1, hasLink and -114 or -48, 0, 0)
+            InfoHolder.Position = UDim2.new(0, 56, 0.5, 0)
+            InfoHolder.Size = UDim2.new(1, hasLink and -134 or -56, 0, 0)
             InfoHolder.AutomaticSize = Enum.AutomaticSize.Y
 
             InfoLayout.Parent = InfoHolder
             InfoLayout.SortOrder = Enum.SortOrder.LayoutOrder
-            InfoLayout.Padding = UDim.new(0, 2)
+            InfoLayout.Padding = UDim.new(0, 3)
 
             NameRow.Parent = InfoHolder
             NameRow.BackgroundTransparency = 1
@@ -1745,7 +1944,7 @@ function Library:Create(title)
             NameRowLayout.FillDirection = Enum.FillDirection.Horizontal
             NameRowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
             NameRowLayout.SortOrder = Enum.SortOrder.LayoutOrder
-            NameRowLayout.Padding = UDim.new(0, 6)
+            NameRowLayout.Padding = UDim.new(0, 7)
 
             NameLabel.Parent = NameRow
             NameLabel.BackgroundTransparency = 1
@@ -1765,10 +1964,10 @@ function Library:Create(title)
                 Tag.Parent = NameRow
                 Tag.BackgroundColor3 = CloverTheme
                 Tag.BackgroundTransparency = 0.85
-                Tag.Size = UDim2.new(0, 0, 0, 16)
+                Tag.Size = UDim2.new(0, 0, 0, 17)
                 Tag.AutomaticSize = Enum.AutomaticSize.X
                 CreateCorner(Tag, 4)
-                CreateStroke(Tag, CloverTheme, 0.5, 1)
+                CreateStroke(Tag, CloverTheme, 0.45, 1)
 
                 TagPad.Parent = Tag
                 TagPad.PaddingLeft = UDim.new(0, 6)
@@ -1811,28 +2010,74 @@ function Library:Create(title)
                 LinkLabel.TextXAlignment = Enum.TextXAlignment.Left
 
                 local CopyBtn = Instance.new("TextButton")
+                local CopyPad = Instance.new("UIPadding")
+                local CopyLayout = Instance.new("UIListLayout")
+                local CopyIcon = Instance.new("Frame")
+                local IconBack = Instance.new("Frame")
+                local IconFront = Instance.new("Frame")
+                local CopyText = Instance.new("TextLabel")
+
                 CopyBtn.Name = "CopyBtn"
                 CopyBtn.Parent = Card
                 CopyBtn.AnchorPoint = Vector2.new(1, 0.5)
                 CopyBtn.BackgroundColor3 = CloverTheme
                 CopyBtn.BackgroundTransparency = 0.86
                 CopyBtn.Position = UDim2.new(1, 0, 0.5, 0)
-                CopyBtn.Size = UDim2.new(0, 56, 0, 26)
+                CopyBtn.Size = UDim2.new(0, 68, 0, 28)
                 CopyBtn.AutoButtonColor = false
-                CopyBtn.Font = Enum.Font.GothamBold
-                CopyBtn.Text = "Copy"
-                CopyBtn.TextColor3 = CloverTheme
-                CopyBtn.TextSize = 11
+                CopyBtn.Text = ""
                 CreateCorner(CopyBtn, 6)
-                local CopyStroke = CreateStroke(CopyBtn, CloverTheme, 0.45, 1)
+                local CopyStroke = CreateStroke(CopyBtn, CloverTheme, 0.4, 1)
+
+                CopyPad.Parent = CopyBtn
+                CopyPad.PaddingLeft = UDim.new(0, 8)
+                CopyPad.PaddingRight = UDim.new(0, 8)
+
+                CopyLayout.Parent = CopyBtn
+                CopyLayout.FillDirection = Enum.FillDirection.Horizontal
+                CopyLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+                CopyLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+                CopyLayout.SortOrder = Enum.SortOrder.LayoutOrder
+                CopyLayout.Padding = UDim.new(0, 5)
+
+                -- Vector Copy Icon (two overlapping squares)
+                CopyIcon.Parent = CopyBtn
+                CopyIcon.LayoutOrder = 1
+                CopyIcon.BackgroundTransparency = 1
+                CopyIcon.Size = UDim2.new(0, 11, 0, 11)
+
+                IconBack.Parent = CopyIcon
+                IconBack.BackgroundTransparency = 1
+                IconBack.Position = UDim2.new(0, 3, 0, 0)
+                IconBack.Size = UDim2.new(0, 8, 0, 8)
+                CreateCorner(IconBack, 2)
+                local BackStroke = CreateStroke(IconBack, CloverTheme, 0.15, 1.2)
+
+                IconFront.Parent = CopyIcon
+                IconFront.BackgroundColor3 = Color3.fromRGB(24, 34, 30)
+                IconFront.Position = UDim2.new(0, 0, 0, 3)
+                IconFront.Size = UDim2.new(0, 8, 0, 8)
+                IconFront.ZIndex = 2
+                CreateCorner(IconFront, 2)
+                local FrontStroke = CreateStroke(IconFront, CloverTheme, 0, 1.2)
+
+                CopyText.Parent = CopyBtn
+                CopyText.LayoutOrder = 2
+                CopyText.BackgroundTransparency = 1
+                CopyText.Size = UDim2.new(0, 0, 1, 0)
+                CopyText.AutomaticSize = Enum.AutomaticSize.X
+                CopyText.Font = Enum.Font.GothamBold
+                CopyText.Text = "Copy"
+                CopyText.TextColor3 = CloverTheme
+                CopyText.TextSize = 11
 
                 CopyBtn.MouseEnter:Connect(function()
                     TweenService:Create(CopyBtn, TweenInfo.new(0.15), {BackgroundTransparency = 0.72}):Play()
-                    TweenService:Create(CopyStroke, TweenInfo.new(0.15), {Transparency = 0.15}):Play()
+                    TweenService:Create(CopyStroke, TweenInfo.new(0.15), {Transparency = 0.1}):Play()
                 end)
                 CopyBtn.MouseLeave:Connect(function()
                     TweenService:Create(CopyBtn, TweenInfo.new(0.15), {BackgroundTransparency = 0.86}):Play()
-                    TweenService:Create(CopyStroke, TweenInfo.new(0.15), {Transparency = 0.45}):Play()
+                    TweenService:Create(CopyStroke, TweenInfo.new(0.15), {Transparency = 0.4}):Play()
                 end)
 
                 local copying = false
@@ -1844,29 +2089,27 @@ function Library:Create(title)
                     end
                     if copying then return end
                     copying = true
-                    CopyBtn.Text = "Copied!"
-                    TweenService:Create(CopyBtn, TweenInfo.new(0.15), {
-                        BackgroundTransparency = 0,
-                        TextColor3 = Color3.fromRGB(16, 20, 18)
-                    }):Play()
+                    CopyIcon.Visible = false
+                    CopyText.Text = "Copied!"
+                    TweenService:Create(CopyBtn, TweenInfo.new(0.15), {BackgroundTransparency = 0}):Play()
+                    TweenService:Create(CopyText, TweenInfo.new(0.15), {TextColor3 = Color3.fromRGB(16, 20, 18)}):Play()
                     task.wait(1.3)
                     if CopyBtn and CopyBtn.Parent then
-                        CopyBtn.Text = "Copy"
-                        TweenService:Create(CopyBtn, TweenInfo.new(0.18), {
-                            BackgroundTransparency = 0.86,
-                            TextColor3 = CloverTheme
-                        }):Play()
+                        CopyText.Text = "Copy"
+                        CopyIcon.Visible = true
+                        BackStroke.Color = CloverTheme
+                        FrontStroke.Color = CloverTheme
+                        TweenService:Create(CopyBtn, TweenInfo.new(0.18), {BackgroundTransparency = 0.86}):Play()
+                        TweenService:Create(CopyText, TweenInfo.new(0.18), {TextColor3 = CloverTheme}):Play()
                     end
                     copying = false
                 end)
             end
 
             Card.MouseEnter:Connect(function()
-                TweenService:Create(Card, TweenInfo.new(0.18), {BackgroundColor3 = Theme.ElementHover}):Play()
-                TweenService:Create(CardStroke, TweenInfo.new(0.18), {Color = CloverTheme, Transparency = 0.5}):Play()
+                TweenService:Create(CardStroke, TweenInfo.new(0.18), {Color = CloverTheme, Transparency = 0.45}):Play()
             end)
             Card.MouseLeave:Connect(function()
-                TweenService:Create(Card, TweenInfo.new(0.18), {BackgroundColor3 = Theme.ElementBg}):Play()
                 TweenService:Create(CardStroke, TweenInfo.new(0.18), {Color = Theme.Stroke, Transparency = 0.35}):Play()
             end)
         end
