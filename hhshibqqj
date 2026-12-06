@@ -13,7 +13,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 -- Clover Color Palette
-local CloverTheme = Color3.fromRGB(46, 204, 113)      -- Original Clover Green
+local CloverTheme = Color3.fromRGB(46, 204, 113) -- Original Clover Green
 local CloverDark = Color3.fromRGB(30, 148, 80)
 local CloverLight = Color3.fromRGB(82, 224, 142)
 
@@ -47,13 +47,29 @@ local function CreateCorner(parent, radius)
     return corner
 end
 
+local ActiveConnections = {}
+
+local function TrackConnection(conn)
+    table.insert(ActiveConnections, conn)
+    return conn
+end
+
+local function DisconnectAll()
+    for _, conn in ipairs(ActiveConnections) do
+        if conn and conn.Connected then
+            conn:Disconnect()
+        end
+    end
+    table.clear(ActiveConnections)
+end
+
 function Library:DraggingEnabled(frame, parent)
     parent = parent or frame
 
     local dragging = false
     local dragInput, mousePos, framePos
 
-    frame.InputBegan:Connect(function(input)
+    TrackConnection(frame.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = true
             mousePos = input.Position
@@ -65,28 +81,29 @@ function Library:DraggingEnabled(frame, parent)
                 end
             end)
         end
-    end)
+    end))
 
-    frame.InputChanged:Connect(function(input)
+    TrackConnection(frame.InputChanged:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
             dragInput = input
         end
-    end)
+    end))
 
-    UserInputService.InputChanged:Connect(function(input)
-        if input == dragInput and dragging then
+    TrackConnection(UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging and parent and parent.Parent then
             local delta = input.Position - mousePos
             parent.Position = UDim2.new(
                 framePos.X.Scale, framePos.X.Offset + delta.X,
                 framePos.Y.Scale, framePos.Y.Offset + delta.Y
             )
         end
-    end)
+    end))
 end
 
 local LibraryName = tostring(math.random(1, 100)) .. tostring(math.random(1, 50)) .. tostring(math.random(1, 100))
 local WindowWidth, WindowHeight = 540, 350
 local TopHeight = 42
+local ContentHeight = WindowHeight - (TopHeight + 20)
 local SavedPosition = UDim2.new(0.5, 0, 0.5, -(WindowHeight / 2))
 local IsMinimized = false
 
@@ -121,6 +138,9 @@ function Library:Toggle()
 end
 
 function Library:Create(title)
+    IsMinimized = false
+    SavedPosition = UDim2.new(0.5, 0, 0.5, -(WindowHeight / 2))
+
     local ghao = Instance.new("ScreenGui")
     local Main = Instance.new("Frame")
     local Shadow = Instance.new("ImageLabel")
@@ -147,13 +167,21 @@ function Library:Create(title)
     local NotifLayout = Instance.new("UIListLayout")
 
     function Library:Destroy()
-        ghao:Destroy()
+        if ghao then
+            ghao:SetAttribute("CloverLib", nil)
+            ghao:Destroy()
+        end
+        DisconnectAll()
     end
 
     ghao.Name = LibraryName
     ghao:SetAttribute("CloverLib", true)
     ghao.Parent = CoreGui
     ghao.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+    ghao.Destroying:Connect(function()
+        DisconnectAll()
+    end)
 
     -- Notification Holder
     NotifHolder.Name = "NotifHolder"
@@ -261,7 +289,6 @@ function Library:Create(title)
         BarGrad.Color = ColorSequence.new(CloverDark, CloverLight)
         BarGrad.Parent = NotifBar
 
-        -- Animate In
         TweenService:Create(NotifCard, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
             BackgroundTransparency = 0,
             Position = UDim2.new(0, 0, 0, 0)
@@ -274,11 +301,9 @@ function Library:Create(title)
         TweenService:Create(NotifBarBg, TweenInfo.new(0.3), {BackgroundTransparency = 0.5}):Play()
         TweenService:Create(NotifBar, TweenInfo.new(0.3), {BackgroundTransparency = 0}):Play()
 
-        -- Shrink progress bar over duration
-        local barTween = TweenService:Create(NotifBar, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
+        TweenService:Create(NotifBar, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
             Size = UDim2.new(0, 0, 1, 0)
-        })
-        barTween:Play()
+        }):Play()
 
         local dismissed = false
         local function dismiss()
@@ -346,9 +371,9 @@ function Library:Create(title)
     Top.BackgroundColor3 = Theme.TopBg
     Top.BorderSizePixel = 0
     Top.Size = UDim2.new(1, 0, 0, TopHeight)
+    Top.ZIndex = 5
     CreateCorner(Top, 10)
 
-    -- Drag ONLY from Topbar so sliders & buttons never get dragged accidentally
     Library:DraggingEnabled(Top, Main)
 
     TopCover.Name = "Cover"
@@ -368,7 +393,6 @@ function Library:Create(title)
     Line.Position = UDim2.new(0.5, 0, 1, 0)
     Line.Size = UDim2.new(1, 0, 0, 1)
 
-    -- Clover Logo Badge
     LogoHolder.Name = "LogoHolder"
     LogoHolder.Parent = Top
     LogoHolder.AnchorPoint = Vector2.new(0, 0.5)
@@ -401,7 +425,7 @@ function Library:Create(title)
     GameName.TextTruncate = Enum.TextTruncate.AtEnd
     GameName.TextXAlignment = Enum.TextXAlignment.Left
 
-    -- Close Button
+    -- Close Button (Destroys GUI completely)
     CloseBtn.Name = "CloseBtn"
     CloseBtn.Parent = Top
     CloseBtn.AnchorPoint = Vector2.new(1, 0.5)
@@ -423,7 +447,14 @@ function Library:Create(title)
     Close.ImageColor3 = Theme.TextSecondary
     Close.ScaleType = Enum.ScaleType.Fit
 
+    local isClosing = false
     CloseBtn.MouseButton1Click:Connect(function()
+        if isClosing then return end
+        isClosing = true
+
+        -- Clear attribute immediately so re-executing works even mid-tween
+        ghao:SetAttribute("CloverLib", nil)
+
         SavedPosition = Main.Position
         local targetHeight = IsMinimized and TopHeight or WindowHeight
         local twOut = TweenService:Create(Main, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
@@ -432,7 +463,7 @@ function Library:Create(title)
         })
         twOut:Play()
         twOut.Completed:Wait()
-        ghao.Enabled = false
+        Library:Destroy()
     end)
     CloseBtn.MouseEnter:Connect(function()
         TweenService:Create(CloseBtn, TweenInfo.new(0.18), {BackgroundTransparency = 0.82}):Play()
@@ -443,7 +474,7 @@ function Library:Create(title)
         TweenService:Create(Close, TweenInfo.new(0.18), {ImageColor3 = Theme.TextSecondary}):Play()
     end)
 
-    -- Minimize Button
+    -- Minimize / Collapse Button
     MinBtn.Name = "MinBtn"
     MinBtn.Parent = Top
     MinBtn.AnchorPoint = Vector2.new(1, 0.5)
@@ -466,19 +497,36 @@ function Library:Create(title)
     Minimize.ScaleType = Enum.ScaleType.Fit
 
     MinBtn.MouseButton1Click:Connect(function()
+        if isClosing then return end
         IsMinimized = not IsMinimized
+
         if IsMinimized then
-            TweenService:Create(Main, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-                Size = UDim2.new(0, WindowWidth, 0, TopHeight)
-            }):Play()
             TweenService:Create(MinBtn, TweenInfo.new(0.2), {BackgroundColor3 = CloverTheme, BackgroundTransparency = 0.85}):Play()
             TweenService:Create(Minimize, TweenInfo.new(0.2), {ImageColor3 = CloverTheme}):Play()
+
+            local twCollapse = TweenService:Create(Main, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                Size = UDim2.new(0, WindowWidth, 0, TopHeight)
+            })
+            twCollapse:Play()
+            twCollapse.Completed:Connect(function()
+                if IsMinimized then
+                    TabsBar.Visible = false
+                    Pages.Visible = false
+                    TopCover.Visible = false
+                    Line.Visible = false
+                end
+            end)
         else
+            TabsBar.Visible = true
+            Pages.Visible = true
+            TopCover.Visible = true
+            Line.Visible = true
+
+            TweenService:Create(MinBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.ElementHover, BackgroundTransparency = 1}):Play()
+            TweenService:Create(Minimize, TweenInfo.new(0.2), {ImageColor3 = Theme.TextSecondary}):Play()
             TweenService:Create(Main, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
                 Size = UDim2.new(0, WindowWidth, 0, WindowHeight)
             }):Play()
-            TweenService:Create(MinBtn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.ElementHover, BackgroundTransparency = 1}):Play()
-            TweenService:Create(Minimize, TweenInfo.new(0.2), {ImageColor3 = Theme.TextSecondary}):Play()
         end
     end)
     MinBtn.MouseEnter:Connect(function()
@@ -494,13 +542,14 @@ function Library:Create(title)
         end
     end)
 
-    -- Left Sidebar (Tabs)
+    -- Left Sidebar (fixed height so collapsing never flips it upside down)
     TabsBar.Name = "TabsBar"
     TabsBar.Parent = Main
     TabsBar.BackgroundColor3 = Theme.SidebarBg
     TabsBar.BorderSizePixel = 0
     TabsBar.Position = UDim2.new(0, 10, 0, TopHeight + 10)
-    TabsBar.Size = UDim2.new(0, 144, 1, -(TopHeight + 20))
+    TabsBar.Size = UDim2.new(0, 144, 0, ContentHeight)
+    TabsBar.ZIndex = 1
     CreateCorner(TabsBar, 8)
     CreateStroke(TabsBar, Theme.Stroke, 0.45, 1)
 
@@ -522,15 +571,16 @@ function Library:Create(title)
     TabsPadding.PaddingTop = UDim.new(0, 8)
     TabsPadding.PaddingBottom = UDim.new(0, 8)
 
-    -- Content Pages Area
+    -- Content Pages Area (fixed height so collapsing never flips it upside down)
     Pages.Name = "Pages"
     Pages.Parent = Main
     Pages.BackgroundTransparency = 1
     Pages.Position = UDim2.new(0, 164, 0, TopHeight + 10)
-    Pages.Size = UDim2.new(1, -174, 1, -(TopHeight + 20))
+    Pages.Size = UDim2.new(1, -174, 0, ContentHeight)
+    Pages.ZIndex = 1
 
     local Tabs = {}
-    function Tabs:Tab(title)
+    function Tabs:Tab(tabTitle)
         local PageLayout = Instance.new("UIListLayout")
         local Page = Instance.new("ScrollingFrame")
         local TabButton = Instance.new("TextButton")
@@ -562,13 +612,12 @@ function Library:Create(title)
         TabLabel.Position = UDim2.new(0, 14, 0, 0)
         TabLabel.Size = UDim2.new(1, -20, 1, 0)
         TabLabel.Font = Enum.Font.GothamMedium
-        TabLabel.Text = title or "Tab"
+        TabLabel.Text = tabTitle or "Tab"
         TabLabel.TextColor3 = Theme.TextSecondary
         TabLabel.TextSize = 13
         TabLabel.TextTruncate = Enum.TextTruncate.AtEnd
         TabLabel.TextXAlignment = Enum.TextXAlignment.Left
 
-        -- Page Setup
         Page.Name = "Page"
         Page.Visible = false
         Page.Parent = Pages
@@ -876,7 +925,6 @@ function Library:Create(title)
 
             Separator.Parent = SepFrame
             Separator.BackgroundTransparency = 1
-            Separator.Position = UDim2.new(0, 4, 0, 0)
             Separator.Size = UDim2.new(0, 0, 1, 0)
             Separator.AutomaticSize = Enum.AutomaticSize.X
             Separator.Font = Enum.Font.GothamBold
@@ -1044,20 +1092,20 @@ function Library:Create(title)
                 end
             end)
 
-            UserInputService.InputEnded:Connect(function(input)
+            TrackConnection(UserInputService.InputEnded:Connect(function(input)
                 if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
                     dragging = false
                     TweenService:Create(Knob, TweenInfo.new(0.12), {Size = UDim2.new(0, 13, 0, 13)}):Play()
                     TweenService:Create(Slider, TweenInfo.new(0.18), {BackgroundColor3 = Theme.ElementBg}):Play()
                     TweenService:Create(SliderStroke, TweenInfo.new(0.18), {Color = Theme.Stroke, Transparency = 0.35}):Play()
                 end
-            end)
+            end))
 
-            UserInputService.InputChanged:Connect(function(input)
+            TrackConnection(UserInputService.InputChanged:Connect(function(input)
                 if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
                     slide(input)
                 end
-            end)
+            end))
         end
 
         function TabFunctions:KeyBind(text, keypreset, callback)
@@ -1141,11 +1189,11 @@ function Library:Create(title)
                 end)
             end)
 
-            UserInputService.InputBegan:Connect(function(current, gameProcessed)
+            TrackConnection(UserInputService.InputBegan:Connect(function(current, gameProcessed)
                 if not gameProcessed and not listening and current.KeyCode.Name == Key then
                     callback(Key)
                 end
-            end)
+            end))
         end
 
         function TabFunctions:Textbox(Name, Default, Callback)
