@@ -1460,7 +1460,7 @@ function Library:Create(title)
             return DropdownFunc
         end
 
-        -- Upgraded Changelog / Update Log (Collapsible + Smart Tag Pills)
+        -- Changelog / Update Log (Collapsible + Small Circle Dots)
         function TabFunctions:Changelog(titleOrOptions, changesArg, dateArg)
             local logTitle, changes, dateText, versionText, startCollapsed
             if typeof(titleOrOptions) == "table" then
@@ -1616,7 +1616,7 @@ function Library:Create(title)
             ContentClip.LayoutOrder = 2
             ContentClip.Visible = not startCollapsed
             ContentClip.AutomaticSize = startCollapsed and Enum.AutomaticSize.None or Enum.AutomaticSize.Y
-            ContentClip.Size = startCollapsed and UDim2.new(1, 0, 0, 0) or UDim2.new(1, 0, 0, 0)
+            ContentClip.Size = UDim2.new(1, 0, 0, 0)
 
             ContentLayout.Parent = ContentClip
             ContentLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -1650,33 +1650,24 @@ function Library:Create(title)
             EntriesLayout.SortOrder = Enum.SortOrder.LayoutOrder
             EntriesLayout.Padding = UDim.new(0, 6)
 
-            local function parseEntry(entry)
+            local function getDotInfo(entry)
                 if typeof(entry) == "table" then
-                    return {
-                        Tag = entry.Tag,
-                        Color = entry.Color or CloverTheme,
-                        Text = tostring(entry.Text or entry.Description or "")
-                    }
+                    return entry.Color or CloverTheme, tostring(entry.Text or entry.Description or "")
                 end
 
                 local str = tostring(entry)
                 local trimmed = str:gsub("^%s+", "")
+                local dotColor = Theme.AddColor
 
-                if trimmed:sub(1, 3) == "[+]" or trimmed:sub(1, 2) == "+ " then
-                    local clean = trimmed:gsub("^%[%+%]%s*", ""):gsub("^%+%s*", "")
-                    return { Tag = "ADD", Color = Theme.AddColor, Text = clean }
-                elseif trimmed:sub(1, 3) == "[-]" or trimmed:sub(1, 2) == "- " then
-                    local clean = trimmed:gsub("^%[%-%]%s*", ""):gsub("^%-%s*", "")
-                    return { Tag = "DEL", Color = Theme.RemoveColor, Text = clean }
+                if trimmed:sub(1, 3) == "[-]" or trimmed:sub(1, 2) == "- " then
+                    dotColor = Theme.RemoveColor
                 elseif trimmed:sub(1, 3) == "[*]" or trimmed:sub(1, 3) == "[~]" or trimmed:sub(1, 2) == "~ " then
-                    local clean = trimmed:gsub("^%[%*%]%s*", ""):gsub("^%[%~%]%s*", ""):gsub("^%~%s*", "")
-                    return { Tag = "FIX", Color = Theme.FixColor, Text = clean }
+                    dotColor = Theme.FixColor
                 elseif trimmed:sub(1, 3) == "[!]" then
-                    local clean = trimmed:gsub("^%[%!%]%s*", "")
-                    return { Tag = "NOTE", Color = Theme.NoteColor, Text = clean }
+                    dotColor = Theme.NoteColor
                 end
 
-                return { Tag = nil, Color = CloverTheme, Text = str }
+                return dotColor, str
             end
 
             local function renderEntries(list)
@@ -1687,52 +1678,30 @@ function Library:Create(title)
                 end
 
                 for _, entry in ipairs(list) do
-                    local parsed = parseEntry(entry)
+                    local dotColor, text = getDotInfo(entry)
+
                     local Row = Instance.new("Frame")
+                    local Bullet = Instance.new("Frame")
+                    local EntryLabel = Instance.new("TextLabel")
+
                     Row.Parent = EntriesHolder
                     Row.BackgroundTransparency = 1
                     Row.Size = UDim2.new(1, 0, 0, 0)
                     Row.AutomaticSize = Enum.AutomaticSize.Y
 
-                    local textOffset = 15
-                    if parsed.Tag then
-                        local TagPill = Instance.new("Frame")
-                        local TagText = Instance.new("TextLabel")
+                    Bullet.Parent = Row
+                    Bullet.BackgroundColor3 = dotColor
+                    Bullet.Position = UDim2.new(0, 2, 0, 5)
+                    Bullet.Size = UDim2.new(0, 6, 0, 6)
+                    CreateCorner(Bullet, 10)
 
-                        TagPill.Parent = Row
-                        TagPill.BackgroundColor3 = parsed.Color
-                        TagPill.BackgroundTransparency = 0.84
-                        TagPill.Position = UDim2.new(0, 0, 0, 1)
-                        TagPill.Size = UDim2.new(0, 34, 0, 15)
-                        CreateCorner(TagPill, 4)
-                        CreateStroke(TagPill, parsed.Color, 0.45, 1)
-
-                        TagText.Parent = TagPill
-                        TagText.BackgroundTransparency = 1
-                        TagText.Size = UDim2.new(1, 0, 1, 0)
-                        TagText.Font = Enum.Font.GothamBold
-                        TagText.Text = parsed.Tag
-                        TagText.TextColor3 = parsed.Color
-                        TagText.TextSize = 9
-
-                        textOffset = 42
-                    else
-                        local Bullet = Instance.new("Frame")
-                        Bullet.Parent = Row
-                        Bullet.BackgroundColor3 = parsed.Color
-                        Bullet.Position = UDim2.new(0, 2, 0, 5)
-                        Bullet.Size = UDim2.new(0, 6, 0, 6)
-                        CreateCorner(Bullet, 10)
-                    end
-
-                    local EntryLabel = Instance.new("TextLabel")
                     EntryLabel.Parent = Row
                     EntryLabel.BackgroundTransparency = 1
-                    EntryLabel.Position = UDim2.new(0, textOffset, 0, 0)
-                    EntryLabel.Size = UDim2.new(1, -textOffset, 0, 0)
+                    EntryLabel.Position = UDim2.new(0, 15, 0, 0)
+                    EntryLabel.Size = UDim2.new(1, -15, 0, 0)
                     EntryLabel.AutomaticSize = Enum.AutomaticSize.Y
                     EntryLabel.Font = Enum.Font.Gotham
-                    EntryLabel.Text = parsed.Text
+                    EntryLabel.Text = text
                     EntryLabel.TextColor3 = Theme.TextSecondary
                     EntryLabel.TextSize = 12
                     EntryLabel.TextWrapped = true
@@ -1815,7 +1784,7 @@ function Library:Create(title)
             return TabFunctions:Changelog(titleOrOptions, changesArg, dateArg)
         end
 
-        -- Upgraded Creator Credit Card (Gradient + Verified Clover Dot + Vector Copy Button)
+        -- Creator Credit Card
         function TabFunctions:Credit(nameOrOptions, roleArg, linkArg, iconArg)
             local nameText, roleText, linkText, badgeText, iconVal
             if typeof(nameOrOptions) == "table" then
@@ -1891,7 +1860,6 @@ function Library:Create(title)
             AvatarImg.ImageColor3 = CloverTheme
             CreateCorner(AvatarImg, 8)
 
-            -- Small Clover status dot on avatar corner
             StatusDot.Name = "StatusDot"
             StatusDot.Parent = AvatarWrapper
             StatusDot.AnchorPoint = Vector2.new(1, 1)
@@ -2040,7 +2008,6 @@ function Library:Create(title)
                 CopyLayout.SortOrder = Enum.SortOrder.LayoutOrder
                 CopyLayout.Padding = UDim.new(0, 5)
 
-                -- Vector Copy Icon (two overlapping squares)
                 CopyIcon.Parent = CopyBtn
                 CopyIcon.LayoutOrder = 1
                 CopyIcon.BackgroundTransparency = 1
