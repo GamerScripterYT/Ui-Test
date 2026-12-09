@@ -13,6 +13,8 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
+local DefaultLogoUrl = "https://raw.githubusercontent.com/GamerScripterYT/Project-Clover/main/Ui-Library/dfc4bc920607b8f5fc34d2de41b9fc9f.jpg"
+
 -- Clover Color Palette
 local CloverTheme = Color3.fromRGB(46, 204, 113) -- Original Clover Green
 local CloverDark = Color3.fromRGB(30, 148, 80)
@@ -50,6 +52,46 @@ local function CreateCorner(parent, radius)
     corner.CornerRadius = UDim.new(0, radius or 6)
     corner.Parent = parent
     return corner
+end
+
+local function LoadExternalImage(url)
+    if typeof(url) ~= "string" or url == "" then return nil end
+
+    local getAsset = getcustomasset or getsynasset
+    if not (writefile and getAsset) then
+        return nil
+    end
+
+    -- Auto-convert GitHub /blob/ links to raw.githubusercontent.com
+    local rawUrl = url:gsub("^https?://github%.com/([^/]+)/([^/]+)/blob/(.+)$", "https://raw.githubusercontent.com/%1/%2/%3")
+
+    local ok, result = pcall(function()
+        local h = 5381
+        for i = 1, #rawUrl do
+            h = (h * 33 + string.byte(rawUrl, i)) % 2147483647
+        end
+
+        local lowerUrl = rawUrl:lower()
+        local ext = "png"
+        if lowerUrl:find("%.jpg") or lowerUrl:find("%.jpeg") then
+            ext = "jpg"
+        elseif lowerUrl:find("%.webp") then
+            ext = "webp"
+        end
+
+        local fileName = "clover_img_" .. tostring(h) .. "." .. ext
+        if not (isfile and isfile(fileName)) then
+            local body = game:HttpGet(rawUrl)
+            if not body or #body == 0 or body:match("^%s*<") then
+                return nil
+            end
+            writefile(fileName, body)
+        end
+
+        return getAsset(fileName)
+    end)
+
+    return ok and result or nil
 end
 
 local ActiveConnections = {}
@@ -261,7 +303,7 @@ function Library:Create(title)
         setWindowOpen(not isOpen)
     end
 
-    -- Clean drag + click on built-in ToggleBtn (dragging won't accidentally toggle)
+    -- Clean drag + click on built-in ToggleBtn
     do
         local draggingToggle = false
         local movedToggle = false
@@ -519,7 +561,7 @@ function Library:Create(title)
     Line.Position = UDim2.new(0.5, 0, 1, 0)
     Line.Size = UDim2.new(1, 0, 0, 1)
 
-    -- User Avatar Headshot beside Title
+    -- Custom External Logo beside Title (falls back to Clover icon)
     LogoHolder.Name = "LogoHolder"
     LogoHolder.Parent = Top
     LogoHolder.AnchorPoint = Vector2.new(0, 0.5)
@@ -535,26 +577,19 @@ function Library:Create(title)
     Logo.AnchorPoint = Vector2.new(0.5, 0.5)
     Logo.BackgroundTransparency = 1
     Logo.Position = UDim2.new(0.5, 0, 0.5, 0)
-    Logo.Size = UDim2.new(1, 0, 1, 0)
-    Logo.ImageColor3 = Color3.fromRGB(255, 255, 255)
+    Logo.Size = UDim2.new(0, 16, 0, 16)
+    Logo.Image = "rbxassetid://6023426915"
+    Logo.ImageColor3 = CloverTheme
     CreateCorner(Logo, 7)
 
-    local localPlayer = Players.LocalPlayer
-    if localPlayer then
-        Logo.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(localPlayer.UserId) .. "&w=150&h=150"
-        task.spawn(function()
-            local ok, thumb = pcall(function()
-                return Players:GetUserThumbnailAsync(localPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
-            end)
-            if ok and thumb and Logo and Logo.Parent then
-                Logo.Image = thumb
-            end
-        end)
-    else
-        Logo.Size = UDim2.new(0, 16, 0, 16)
-        Logo.Image = "rbxassetid://6023426915"
-        Logo.ImageColor3 = CloverTheme
-    end
+    task.spawn(function()
+        local customLogo = LoadExternalImage(DefaultLogoUrl)
+        if customLogo and Logo and Logo.Parent then
+            Logo.Size = UDim2.new(1, 0, 1, 0)
+            Logo.ImageColor3 = Color3.fromRGB(255, 255, 255)
+            Logo.Image = customLogo
+        end
+    end)
 
     GameName.Name = "GameName"
     GameName.Parent = Top
@@ -1908,7 +1943,7 @@ function Library:Create(title)
             return TabFunctions:Changelog(titleOrOptions, changesArg, dateArg)
         end
 
-        -- Creator Credit Card
+        -- Creator Credit Card (Supports UserId, rbxassetid://, and http/https URLs)
         function TabFunctions:Credit(nameOrOptions, roleArg, linkArg, iconArg)
             local nameText, roleText, linkText, badgeText, iconVal
             if typeof(nameOrOptions) == "table" then
@@ -2004,6 +2039,16 @@ function Library:Create(title)
                     end)
                     if ok and thumb and AvatarImg and AvatarImg.Parent then
                         AvatarImg.Image = thumb
+                    end
+                end)
+            elseif typeof(iconVal) == "string" and (iconVal:sub(1, 7) == "http://" or iconVal:sub(1, 8) == "https://") then
+                AvatarImg.Size = UDim2.new(0, 22, 0, 22)
+                task.spawn(function()
+                    local asset = LoadExternalImage(iconVal)
+                    if asset and AvatarImg and AvatarImg.Parent then
+                        AvatarImg.Size = UDim2.new(1, 0, 1, 0)
+                        AvatarImg.ImageColor3 = Color3.fromRGB(255, 255, 255)
+                        AvatarImg.Image = asset
                     end
                 end)
             elseif typeof(iconVal) == "string" and iconVal ~= "" then
