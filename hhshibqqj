@@ -112,35 +112,9 @@ local ContentHeight = WindowHeight - (TopHeight + 20)
 local SavedPosition = UDim2.new(0.5, 0, 0.5, -(WindowHeight / 2))
 local IsMinimized = false
 
-function Library:Toggle()
-    local gui = CoreGui:FindFirstChild(LibraryName)
-    if not gui then return end
-
-    local main = gui:FindFirstChild("Main")
-    if main then
-        local targetHeight = IsMinimized and TopHeight or WindowHeight
-        if gui.Enabled then
-            SavedPosition = main.Position
-            local twIn = TweenService:Create(main, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-                Size = UDim2.new(0, 0, 0, 0),
-                Position = UDim2.new(SavedPosition.X.Scale, SavedPosition.X.Offset, SavedPosition.Y.Scale, SavedPosition.Y.Offset + (targetHeight / 2))
-            })
-            twIn:Play()
-            twIn.Completed:Wait()
-            gui.Enabled = false
-        else
-            gui.Enabled = true
-            main.Size = UDim2.new(0, 0, 0, 0)
-            main.Position = UDim2.new(SavedPosition.X.Scale, SavedPosition.X.Offset, SavedPosition.Y.Scale, SavedPosition.Y.Offset + (targetHeight / 2))
-            TweenService:Create(main, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-                Size = UDim2.new(0, WindowWidth, 0, targetHeight),
-                Position = SavedPosition
-            }):Play()
-        end
-    else
-        gui.Enabled = not gui.Enabled
-    end
-end
+function Library:Toggle() end
+function Library:SetToggleVisible(_) end
+function Library:Destroy() end
 
 function Library:Create(title)
     IsMinimized = false
@@ -171,13 +145,10 @@ function Library:Create(title)
     local NotifHolder = Instance.new("Frame")
     local NotifLayout = Instance.new("UIListLayout")
 
-    function Library:Destroy()
-        if ghao then
-            ghao:SetAttribute("CloverLib", nil)
-            ghao:Destroy()
-        end
-        DisconnectAll()
-    end
+    -- Hardcoded Simple Floating Toggle Button (No Icon)
+    local ToggleBtn = Instance.new("TextButton")
+    local ToggleDot = Instance.new("Frame")
+    local ToggleLabel = Instance.new("TextLabel")
 
     ghao.Name = LibraryName
     ghao:SetAttribute("CloverLib", true)
@@ -187,6 +158,156 @@ function Library:Create(title)
     ghao.Destroying:Connect(function()
         DisconnectAll()
     end)
+
+    function Library:Destroy()
+        if ghao then
+            ghao:SetAttribute("CloverLib", nil)
+            ghao:Destroy()
+        end
+        DisconnectAll()
+    end
+
+    -- Built-in Toggle Pill Setup
+    ToggleBtn.Name = "CloverToggle"
+    ToggleBtn.Parent = ghao
+    ToggleBtn.BackgroundColor3 = Theme.TopBg
+    ToggleBtn.Position = UDim2.new(0, 24, 0, 70)
+    ToggleBtn.Size = UDim2.new(0, 82, 0, 32)
+    ToggleBtn.AutoButtonColor = false
+    ToggleBtn.Text = ""
+    ToggleBtn.ZIndex = 10
+    CreateCorner(ToggleBtn, 8)
+    local ToggleStroke = CreateStroke(ToggleBtn, CloverTheme, 0.35, 1.2)
+
+    ToggleDot.Name = "StatusDot"
+    ToggleDot.Parent = ToggleBtn
+    ToggleDot.AnchorPoint = Vector2.new(0, 0.5)
+    ToggleDot.BackgroundColor3 = CloverTheme
+    ToggleDot.Position = UDim2.new(0, 11, 0.5, 0)
+    ToggleDot.Size = UDim2.new(0, 8, 0, 8)
+    CreateCorner(ToggleDot, 10)
+
+    ToggleLabel.Name = "Label"
+    ToggleLabel.Parent = ToggleBtn
+    ToggleLabel.BackgroundTransparency = 1
+    ToggleLabel.Position = UDim2.new(0, 25, 0, 0)
+    ToggleLabel.Size = UDim2.new(1, -31, 1, 0)
+    ToggleLabel.Font = Enum.Font.GothamBold
+    ToggleLabel.Text = "Clover"
+    ToggleLabel.TextColor3 = Theme.TextPrimary
+    ToggleLabel.TextSize = 12
+    ToggleLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+    ToggleBtn.MouseEnter:Connect(function()
+        TweenService:Create(ToggleBtn, TweenInfo.new(0.15), {BackgroundColor3 = Theme.ElementHover}):Play()
+        TweenService:Create(ToggleStroke, TweenInfo.new(0.15), {Transparency = 0.1}):Play()
+    end)
+
+    ToggleBtn.MouseLeave:Connect(function()
+        TweenService:Create(ToggleBtn, TweenInfo.new(0.15), {BackgroundColor3 = Theme.TopBg}):Play()
+        TweenService:Create(ToggleStroke, TweenInfo.new(0.15), {Transparency = 0.35}):Play()
+    end)
+
+    function Library:SetToggleVisible(visible)
+        if ToggleBtn and ToggleBtn.Parent then
+            ToggleBtn.Visible = visible and true or false
+        end
+    end
+
+    -- Open / Hide State Management
+    local isOpen = true
+    local isAnimating = false
+
+    local function setWindowOpen(open)
+        if isAnimating or isOpen == open then return end
+        isAnimating = true
+        isOpen = open
+
+        local targetHeight = IsMinimized and TopHeight or WindowHeight
+        if not isOpen then
+            SavedPosition = Main.Position
+            TweenService:Create(ToggleDot, TweenInfo.new(0.2), {BackgroundColor3 = Theme.TextMuted}):Play()
+            local twIn = TweenService:Create(Main, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+                Size = UDim2.new(0, 0, 0, 0),
+                Position = UDim2.new(
+                    SavedPosition.X.Scale, SavedPosition.X.Offset,
+                    SavedPosition.Y.Scale, SavedPosition.Y.Offset + (targetHeight / 2)
+                )
+            })
+            twIn:Play()
+            twIn.Completed:Wait()
+            Main.Visible = false
+        else
+            Main.Visible = true
+            Main.Size = UDim2.new(0, 0, 0, 0)
+            Main.Position = UDim2.new(
+                SavedPosition.X.Scale, SavedPosition.X.Offset,
+                SavedPosition.Y.Scale, SavedPosition.Y.Offset + (targetHeight / 2)
+            )
+            TweenService:Create(ToggleDot, TweenInfo.new(0.2), {BackgroundColor3 = CloverTheme}):Play()
+            local twOut = TweenService:Create(Main, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                Size = UDim2.new(0, WindowWidth, 0, targetHeight),
+                Position = SavedPosition
+            })
+            twOut:Play()
+            twOut.Completed:Wait()
+        end
+
+        isAnimating = false
+    end
+
+    function Library:Toggle()
+        if not ghao or not ghao.Parent then return end
+        setWindowOpen(not isOpen)
+    end
+
+    -- Clean drag + click on built-in ToggleBtn (dragging won't accidentally toggle)
+    do
+        local draggingToggle = false
+        local movedToggle = false
+        local dragInputToggle, startMousePos, startBtnPos
+
+        TrackConnection(ToggleBtn.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                draggingToggle = true
+                movedToggle = false
+                startMousePos = input.Position
+                startBtnPos = ToggleBtn.Position
+
+                input.Changed:Connect(function()
+                    if input.UserInputState == Enum.UserInputState.End then
+                        if draggingToggle then
+                            draggingToggle = false
+                            if not movedToggle then
+                                Library:Toggle()
+                            end
+                        end
+                    end
+                end)
+            end
+        end))
+
+        TrackConnection(ToggleBtn.InputChanged:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+                dragInputToggle = input
+            end
+        end))
+
+        TrackConnection(UserInputService.InputChanged:Connect(function(input)
+            if input == dragInputToggle and draggingToggle and ToggleBtn and ToggleBtn.Parent then
+                local delta = input.Position - startMousePos
+                if delta.Magnitude > 5 then
+                    movedToggle = true
+                end
+                if movedToggle then
+                    ToggleBtn.Position = UDim2.new(
+                        startBtnPos.X.Scale, startBtnPos.X.Offset + delta.X,
+                        startBtnPos.Y.Scale, startBtnPos.Y.Offset + delta.Y
+                    )
+                end
+            end
+        end))
+    end
 
     -- Notification Holder
     NotifHolder.Name = "NotifHolder"
@@ -398,31 +519,49 @@ function Library:Create(title)
     Line.Position = UDim2.new(0.5, 0, 1, 0)
     Line.Size = UDim2.new(1, 0, 0, 1)
 
+    -- User Avatar Headshot beside Title
     LogoHolder.Name = "LogoHolder"
     LogoHolder.Parent = Top
     LogoHolder.AnchorPoint = Vector2.new(0, 0.5)
-    LogoHolder.BackgroundColor3 = CloverTheme
-    LogoHolder.BackgroundTransparency = 0.86
+    LogoHolder.BackgroundColor3 = Theme.InputBg
     LogoHolder.Position = UDim2.new(0, 10, 0.5, 0)
-    LogoHolder.Size = UDim2.new(0, 26, 0, 26)
+    LogoHolder.Size = UDim2.new(0, 28, 0, 28)
+    LogoHolder.ClipsDescendants = true
     CreateCorner(LogoHolder, 7)
-    CreateStroke(LogoHolder, CloverTheme, 0.55, 1)
+    CreateStroke(LogoHolder, CloverTheme, 0.4, 1.2)
 
     Logo.Name = "Logo"
     Logo.Parent = LogoHolder
     Logo.AnchorPoint = Vector2.new(0.5, 0.5)
     Logo.BackgroundTransparency = 1
     Logo.Position = UDim2.new(0.5, 0, 0.5, 0)
-    Logo.Size = UDim2.new(0, 16, 0, 16)
-    Logo.Image = "rbxassetid://6023426915"
-    Logo.ImageColor3 = CloverTheme
+    Logo.Size = UDim2.new(1, 0, 1, 0)
+    Logo.ImageColor3 = Color3.fromRGB(255, 255, 255)
+    CreateCorner(Logo, 7)
+
+    local localPlayer = Players.LocalPlayer
+    if localPlayer then
+        Logo.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(localPlayer.UserId) .. "&w=150&h=150"
+        task.spawn(function()
+            local ok, thumb = pcall(function()
+                return Players:GetUserThumbnailAsync(localPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+            end)
+            if ok and thumb and Logo and Logo.Parent then
+                Logo.Image = thumb
+            end
+        end)
+    else
+        Logo.Size = UDim2.new(0, 16, 0, 16)
+        Logo.Image = "rbxassetid://6023426915"
+        Logo.ImageColor3 = CloverTheme
+    end
 
     GameName.Name = "GameName"
     GameName.Parent = Top
     GameName.AnchorPoint = Vector2.new(0, 0.5)
     GameName.BackgroundTransparency = 1
-    GameName.Position = UDim2.new(0, 44, 0.5, 0)
-    GameName.Size = UDim2.new(1, -120, 0, 22)
+    GameName.Position = UDim2.new(0, 46, 0.5, 0)
+    GameName.Size = UDim2.new(1, -122, 0, 22)
     GameName.Font = Enum.Font.GothamBold
     GameName.Text = title or "Interface Library"
     GameName.TextColor3 = Theme.TextPrimary
@@ -430,7 +569,7 @@ function Library:Create(title)
     GameName.TextTruncate = Enum.TextTruncate.AtEnd
     GameName.TextXAlignment = Enum.TextXAlignment.Left
 
-    -- Close Button
+    -- Close Button (Hides UI so the hardcoded toggle can reopen it)
     CloseBtn.Name = "CloseBtn"
     CloseBtn.Parent = Top
     CloseBtn.AnchorPoint = Vector2.new(1, 0.5)
@@ -452,22 +591,8 @@ function Library:Create(title)
     Close.ImageColor3 = Theme.TextSecondary
     Close.ScaleType = Enum.ScaleType.Fit
 
-    local isClosing = false
     CloseBtn.MouseButton1Click:Connect(function()
-        if isClosing then return end
-        isClosing = true
-
-        ghao:SetAttribute("CloverLib", nil)
-
-        SavedPosition = Main.Position
-        local targetHeight = IsMinimized and TopHeight or WindowHeight
-        local twOut = TweenService:Create(Main, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-            Size = UDim2.new(0, 0, 0, 0),
-            Position = UDim2.new(SavedPosition.X.Scale, SavedPosition.X.Offset, SavedPosition.Y.Scale, SavedPosition.Y.Offset + (targetHeight / 2))
-        })
-        twOut:Play()
-        twOut.Completed:Wait()
-        Library:Destroy()
+        setWindowOpen(false)
     end)
     CloseBtn.MouseEnter:Connect(function()
         TweenService:Create(CloseBtn, TweenInfo.new(0.18), {BackgroundTransparency = 0.82}):Play()
@@ -501,7 +626,7 @@ function Library:Create(title)
     Minimize.ScaleType = Enum.ScaleType.Fit
 
     MinBtn.MouseButton1Click:Connect(function()
-        if isClosing then return end
+        if isAnimating then return end
         IsMinimized = not IsMinimized
 
         if IsMinimized then
@@ -1608,7 +1733,6 @@ function Library:Create(title)
             HeaderTitle.TextTruncate = Enum.TextTruncate.AtEnd
             HeaderTitle.TextXAlignment = Enum.TextXAlignment.Left
 
-            -- Collapsible Content Wrapper
             ContentClip.Name = "ContentClip"
             ContentClip.Parent = Card
             ContentClip.BackgroundTransparency = 1
@@ -1873,16 +1997,13 @@ function Library:Create(title)
             if typeof(iconVal) == "number" then
                 AvatarImg.Size = UDim2.new(1, 0, 1, 0)
                 AvatarImg.ImageColor3 = Color3.fromRGB(255, 255, 255)
+                AvatarImg.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(iconVal) .. "&w=150&h=150"
                 task.spawn(function()
                     local ok, thumb = pcall(function()
                         return Players:GetUserThumbnailAsync(iconVal, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
                     end)
                     if ok and thumb and AvatarImg and AvatarImg.Parent then
                         AvatarImg.Image = thumb
-                    elseif AvatarImg and AvatarImg.Parent then
-                        AvatarImg.Size = UDim2.new(0, 22, 0, 22)
-                        AvatarImg.Image = "rbxassetid://6023426915"
-                        AvatarImg.ImageColor3 = CloverTheme
                     end
                 end)
             elseif typeof(iconVal) == "string" and iconVal ~= "" then
